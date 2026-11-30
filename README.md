@@ -170,6 +170,17 @@ with `?api=http://host:port`). `tests/ui/kg_demo.html` asks one question and dra
 tool call, coloured by category (hover a node for its details), with the same MCP warning. To try it without any real services:
 `uv run python tests/_stub_stream_server.py` serves a fake slow agent on :8011.
 
+### Container image
+
+CI builds `ghcr.io/bdc-assist/bdc-assist:sha-<commit>` on every push to `main` (`.github/workflows/ci.yml`).
+It runs `uvicorn r_assist.api:app` on `$PORT` (default `8000`) as UID `10001`; health: `GET /health`.
+Configuration comes from the environment and `CONFIG_DIR` (default: the `config/` baked into the image;
+a deployment mounts its own):
+
+```bash
+docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/config -v "$PWD/examples/bdc:/config:ro" <image>
+```
+
 ## Configure for your project
 
 1. `config/project.yaml`: set `name`, `short_name`, `assistant_name`, and `followups` (how many follow-up questions to suggest);
