@@ -7,7 +7,7 @@
 #      <CONFIG_DIR>\mcp_servers.yaml has an artie_mcp block (examples\bdc), health-checked at its url
 #   3. bdc-side-panel (the web client's form side panel) from SIDE_PANEL_DIR (.\.env, default
 #      ..\bdc-side-panel) on SIDE_PANEL_PORT (that repo's .env, default 8012), skipped when there is no checkout
-#   4. r-assist API on API_PORT (.\.env, default 8010)
+#   4. r-assist API on API_PORT (.\.env, default 8010), with SIDE_PANEL_URL set to the side panel of step 3
 # Embedding/LLM endpoints are whatever the .env files point at; start those yourself.
 # Services already running are left alone; Ctrl-C stops only what this script started.
 # Each service gets START_TIMEOUT seconds (.\.env, default 30) to answer.
@@ -32,7 +32,8 @@ $ARTIE_MCP_DIR   = Get-DotEnv '.\.env' 'ARTIE_MCP_DIR' '..\artie-mcp'
 $SIDE_PANEL_DIR  = Get-DotEnv '.\.env' 'SIDE_PANEL_DIR' '..\bdc-side-panel'
 $START_TIMEOUT   = Get-DotEnv '.\.env' 'START_TIMEOUT' '30'
 $MCP_PORT        = Get-DotEnv (Join-Path $DOC_MCP_DIR '.env') 'MCP_PORT' '8001'
-$SIDE_PANEL_PORT = Get-DotEnv (Join-Path $SIDE_PANEL_DIR '.env') 'SIDE_PANEL_PORT' '8012'
+$SIDE_PANEL_DEFAULT_PORT = '8012'  # bdc-side-panel's own default, where the web client looks unless told otherwise
+$SIDE_PANEL_PORT = Get-DotEnv (Join-Path $SIDE_PANEL_DIR '.env') 'SIDE_PANEL_PORT' $SIDE_PANEL_DEFAULT_PORT
 $API_PORT        = Get-DotEnv '.\.env' 'API_PORT' '8010'
 $CONFIG_DIR      = Get-DotEnv '.\.env' 'CONFIG_DIR' 'config'
 
@@ -117,11 +118,13 @@ try {
     $sidePanel = $true
   }
 
-  # 4. r-assist API
+  # 4. r-assist API, pointed at the side panel above (else it looks where its config's side_panel_url says)
   if (Test-Http "http://127.0.0.1:$API_PORT/health") {
     Write-Host 'r-assist: already running'
   } else {
-    Start-Bg "uv run uvicorn r_assist.api:app --port $API_PORT" "$env:TEMP\r_assist.log"
+    # set in its cmd only, so this PowerShell session's env is left alone
+    $panelEnv = if ($sidePanel) { "set `"SIDE_PANEL_URL=$SIDE_PANEL_URL`" && " } else { '' }
+    Start-Bg "${panelEnv}uv run uvicorn r_assist.api:app --port $API_PORT" "$env:TEMP\r_assist.log"
     Wait-Http 'r-assist' "http://127.0.0.1:$API_PORT/health" $START_TIMEOUT "see $env:TEMP\r_assist.log"
   }
 
@@ -131,8 +134,8 @@ try {
   } else {
     Write-Host 'all services up; Ctrl-C here to stop them'
   }
-  # the client looks for bdc-side-panel on 8012 by default: tell it only about another port
-  if ($sidePanel -and "$SIDE_PANEL_PORT" -ne '8012') {
+  # the client looks for bdc-side-panel on its default port: tell it only about another
+  if ($sidePanel -and "$SIDE_PANEL_PORT" -ne $SIDE_PANEL_DEFAULT_PORT) {
     Write-Host "  web client: `$env:VITE_SIDE_PANEL_URL='$SIDE_PANEL_URL'; npm run dev in bdc-assist-client, then open http://localhost:5173"
   } else {
     Write-Host '  web client: npm run dev in bdc-assist-client, then open http://localhost:5173'
