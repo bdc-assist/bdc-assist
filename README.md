@@ -174,11 +174,13 @@ tool call, coloured by category (hover a node for its details), with the same MC
 
 CI builds `ghcr.io/bdc-assist/bdc-assist:sha-<commit>` on every push to `main` (`.github/workflows/ci.yml`).
 It runs `uvicorn r_assist.api:app` on `$PORT` (default `8000`) as UID `10001`; health: `GET /health`.
-Configuration comes from the environment and `CONFIG_DIR` (default: the `config/` baked into the image;
-a deployment mounts its own):
+The config folders ship in the image (they hold code and prompts released with it): `CONFIG_DIR` picks one
+(default `config/`; the BDC bot: `/app/examples/bdc`). Per-environment addresses come from env vars:
+`<SERVER>_URL` replaces that server's `url` in `mcp_servers.yaml`.
 
 ```bash
-docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/config -v "$PWD/examples/bdc:/config:ro" <image>
+docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/app/examples/bdc \
+  -e R_DOC_MCP_URL=http://doc-mcp:8001/mcp <image>
 ```
 
 ## Configure for your project
