@@ -100,8 +100,9 @@ CASES = [  # name, question, checks(step names, done, events), history (or the a
     ("form: explicitly needed", "I'd like to sign up for the BDC newsletter.", offers("Stay Connected"), None),
     ("form: login loop", "I'm stuck in a login loop, who do I contact?", offers("Get Help"), None),
     ("form: same request again", "What information should I include in the Get Help form?", offers(), "form: login loop"),
-    ("form: new request, same form", "Separately, my dbGaP data access request was approved last week, but I still "
-     "can't see the TOPMed data in BDC. Who can help with that?", offers("Get Help"), "form: login loop"),
+    ("form: new request, same form", ("Separately, my dbGaP data access request was approved last week, but I still "
+                                      "can't see the TOPMed data in BDC. Who can help with that?"),
+     offers("Get Help"), "form: login loop"),
     ("form: another form", "Also, how do I submit a paper I published using BDC data?",
      offers("Submit BDC-Enabled Research"), "form: login loop"),
     ("form: unrelated follow-up", "What is TOPMed?", offers(), "form: login loop"),

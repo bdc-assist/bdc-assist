@@ -147,7 +147,7 @@ def test_the_decider_says_whether_a_form_offered_before_is_needed_again(offer, m
     for noul, expected in ((0.9, {"form_offer": {"question": STATE["question"], "forms": [OFFER_GH]}}), (0.1, {})):
         asked = []
 
-        async def decide(state, questions, noul=noul):
+        async def decide(state, questions, noul=noul, asked=asked):
             asked.append((state, questions))
             return {"again": {"noul": noul}}
 
@@ -224,7 +224,7 @@ def test_decider_picks_by_title(offer, monkeypatch):
                              ("none", {})):
         asked = []
 
-        async def decide(state, questions, choice=choice):
+        async def decide(state, questions, choice=choice, asked=asked):
             asked.append((state, questions))
             return {"form": {"choice": choice}}
 

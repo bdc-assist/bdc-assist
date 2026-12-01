@@ -135,7 +135,7 @@ async def _side_panel_forms(url):
             resp = await client.get(f"{url.rstrip('/')}/tools")
             resp.raise_for_status()
             return resp.json()["form"]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - any failure (down, timeout, bad JSON) just means no offer
         log.warning("form_offer: bdc-side-panel at %s listed no forms (%s: %s): no form offered", url,
                     type(e).__name__, e)
         return []
