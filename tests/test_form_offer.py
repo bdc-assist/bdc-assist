@@ -35,6 +35,8 @@ def offer(monkeypatch):
     monkeypatch.setitem(prompts.PROMPTS, "form_offer_human", "Forms for {input} / {answer}:\n{forms}")
     monkeypatch.setitem(prompts.PROMPTS, "form_offer_pick_human", "Cited forms for {input} / {answer}:\n{forms}")
     monkeypatch.setitem(prompts.PROMPTS, "form_offer_again_human", "{form} again? Offered for:\n{earlier}\nNow: {input} / {answer}")
+    # a decider test fakes the other two; without this one it needs examples/bdc's (CONFIG_DIR=config fails)
+    monkeypatch.setitem(prompts.PROMPTS, "form_offer_again_decision", "Is it needed again?")
     forms, asked = [GH, CB, ST], []
 
     def make(llm, settings=None):
