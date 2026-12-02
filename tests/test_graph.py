@@ -277,6 +277,35 @@ def test_stream_chat_emits_progress_tokens_and_done():
                           "sources": COVID_SOURCES, "sources_md": COVID_SOURCES_MD, "kg": [KG], "mcp_errors": []}
 
 
+def test_chatgpt_citation_markup_is_dropped_from_the_stream_and_the_answer():
+    # #78: ChatGPT's citation markup after a search_docs call, streamed a character at a time so it
+    # splits across tokens
+    from r_assist.api import stream_chat
+
+    cite = "\ue200cite\ue202turn0search0\ue201"
+
+    class CharAgent(FakeAgent):
+        async def astream(self, payload, stream_mode=None):
+            async for mode, chunk in super().astream(payload, stream_mode):
+                if mode == "messages" and isinstance(chunk[0], AIMessageChunk) and chunk[0].id == "m2":
+                    for ch in chunk[0].text:
+                        yield mode, (AIMessageChunk(content=ch, id="m2"), {})
+                else:
+                    yield mode, chunk
+
+    agent = CharAgent(reply=f"Clear your cookies.{cite} Then sign in again.{cite}")
+    graph = build_graph(StepLLM(["No", "- none", "Yes", "- none"]), agent, PREDEFINED)
+
+    async def collect():
+        return [e async for e in stream_chat(graph, "q", [])]
+
+    events = [json.loads(line.removeprefix("data: ")) for line in asyncio.run(collect())]
+    last_reset = max(i for i, e in enumerate(events) if e["type"] == "reset")
+    tokens = [e["text"] for e in events[last_reset:] if e["type"] == "token"]
+    assert "".join(tokens) == "Clear your cookies. Then sign in again."
+    assert events[-1]["answer"] == "Clear your cookies. Then sign in again."
+
+
 def test_blocked_answer_gets_reject_reply_without_disclaimer():
     # llm calls: guardrail "No", classifier "- covid", output check "No" → REJECT, no append
     state, agent = run(["No", "- covid", "No"])

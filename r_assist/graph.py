@@ -43,6 +43,7 @@ import asyncio
 import importlib.util
 import json
 import logging
+import re
 from typing import Any, TypedDict
 
 from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
@@ -54,6 +55,11 @@ from . import config, prompts
 from .prompts import REJECT, REFUSAL  # canned answers live in config/prompts.yaml
 
 log = logging.getLogger(__name__)
+
+# ChatGPT's citation markup, which OpenAI models sometimes write after a search tool call (#78):
+# \ue200cite\ue202turn0search0\ue201, shown as "citeturn0search0". It points at nothing here, so it goes; an
+# unclosed one (still streaming) is held back until it closes
+_CITE = re.compile("\ue200[^\ue201]*(?:\ue201|$)")
 
 
 class BotState(TypedDict, total=False):
@@ -368,6 +374,7 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
         writer = get_stream_writer()
         result = None
         last_id = None
+        raw = sent = ""  # this model turn's text: as written, and as streamed (without _CITE's markup)
         async for mode, chunk in agent.astream(
             {"messages": [{"role": "user", "content": state["question"]}]},
             stream_mode=["messages", "values"],
@@ -386,8 +393,13 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
             if msg.text:
                 if last_id is not None and msg.id != last_id:
                     writer({"type": "reset"})
+                    raw = sent = ""
                 last_id = msg.id
-                writer({"type": "token", "text": msg.text})
+                raw += msg.text
+                clean = _CITE.sub("", raw)  # only grows: a removed span never reached sent
+                if len(clean) > len(sent):
+                    writer({"type": "token", "text": clean[len(sent):]})
+                    sent = clean
         docs = _doc_sources(result["messages"])
         # e.g. what an interceptor attached (the studies a catalog search cites), then classify's "a" topics
         extra = _attached_sources(result["messages"]) | state.get("sources", {})
@@ -398,7 +410,8 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
         # the guardrail, follow-up and extra nodes (a block clears them in "done"; an after_finish node
         # may add to them)
         writer({"type": "sources", "sources": sources, "sources_md": sources_md, "kg": kg})
-        return {"answer": result["messages"][-1].text, "sources": sources, "sources_md": sources_md, "kg": kg}
+        answer = _CITE.sub("", result["messages"][-1].text)
+        return {"answer": answer, "sources": sources, "sources_md": sources_md, "kg": kg}
 
     async def output_guardrail(state: BotState):
         """
