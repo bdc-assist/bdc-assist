@@ -2,7 +2,8 @@
 
 prompts.yaml is a template: ${name}, ${short_name}, ${assistant_name}, ${followups} come from project.yaml
 in the same folder and are filled here at import. {input}/{answer}/{topics}/{date}/{tools} are
-filled at the call sites (graph.py and the functions below).
+filled at the call sites (graph.py and the functions below); a literal { or } there is written twice, else
+startup fails (check_slots).
 CONFIG_DIR (default ./config) picks the folder, e.g. examples/bdc.
 """
 
@@ -76,6 +77,24 @@ SOURCES_ITEM = PROMPTS["sources_item"]  # {title}, {link}, {type}
 SOURCES_ITEM_NO_LINK = PROMPTS["sources_item_no_link"]  # {title}, {type}: a predefined response with an empty link
 
 
+def check_slots(key, *slots):
+    """Fail startup, not every chat, when prompts.yaml [key] (if given) can't be filled with its {slots}: e.g. a
+    literal { or } (a JSON example), which must be written twice."""
+    try:
+        PROMPTS.get(key, "").format(**dict.fromkeys(slots, ""))
+    except (KeyError, IndexError, ValueError, AttributeError) as e:
+        names = ", ".join(f"{{{s}}}" for s in slots) or "none"
+        raise ValueError(f"prompts.yaml [{key}]: can't be filled ({type(e).__name__}: {e}); its slots are {names}, "
+                         "and a literal { or } is written twice: {{ or }}") from None
+
+
+for _key, _slots in {"input_guardrail_human": ("input",), "output_guardrail_human": ("input", "answer"),
+                     "suggest_followups_human": ("input", "answer"), "topic_classifier_system": ("topics",),
+                     "agent_system": ("date", "tools"), "sources": ("items",),
+                     "sources_item": ("title", "link", "type"), "sources_item_no_link": ("title", "link", "type")}.items():
+    check_slots(_key, *_slots)
+
+
 def topic_classifier_system(topics: list[str]) -> str:
     return PROMPTS["topic_classifier_system"].format(topics=", ".join(f'"{t}"' for t in topics))
 
@@ -99,6 +118,10 @@ def load_predefined_responses(path=None) -> dict:
     title defaults to the topic as written; link may be empty."""
     with open(path or DATA_DIR / "predefined_responses.yaml", encoding="utf-8") as f:
         data = load_yaml(f) or {}
+    for k, v in data.items():  # else a missing flag fails every chat matching k, and another one never answers
+        if v.get("flag") not in ("r", "a"):
+            raise ValueError(f"predefined_responses.yaml [{k}]: flag r (replace the answer) or a (append to it), "
+                             f"not {v.get('flag')!r}")
     return {k.lower(): {**v, "title": str(v.get("title") or k), "link": str(v.get("link") or ""),
                         "response": _fill(str(v["response"]), f"predefined_responses.yaml [{k}]")}
             for k, v in data.items()}

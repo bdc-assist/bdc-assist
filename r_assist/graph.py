@@ -17,8 +17,8 @@ only what the config has.
 
 input_guardrail and classify run side by side: one LLM round trip before the agent instead of two
 (~1.6 s a chat, measured). gate joins them, and a blocked input wins over anything classify matched.
-contextualize goes first so classify gets the standalone question; it calls the LLM only when there
-is chat history. output_guardrail and suggest_followups run side by side too; finish joins them, and
+contextualize goes first so classify gets the standalone question, and input_guardrail screens it beside the
+raw input (it is what the agent answers); contextualize calls the LLM only when there is chat history. output_guardrail and suggest_followups run side by side too; finish joins them, and
 a rejected answer drops the follow-ups and the after_agent nodes' fields (wasted calls, on a rare
 path). An answer that passed gets
 its "a"-topic disclaimers in append_disclaimer, after the join.
@@ -36,13 +36,14 @@ that isn't is logged and dropped.
 
 Both guardrails are hard blocks: the agent's tokens stream as a provisional answer, but a
 blocked answer ends the run with the canned reply and blocked="input" or "output" (which
-guardrail) in the final state.
+guardrail) in the final state. A provider content filter on the agent's own call is an output block too.
 """
 
 import asyncio
 import importlib.util
 import json
 import logging
+import re
 from typing import Any, TypedDict
 
 from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
@@ -93,6 +94,12 @@ def _content_filtered(e: Exception) -> bool:
     return getattr(e, "code", None) == "content_filter" or "content_filter" in repr(e)
 
 
+def _says(reply: str, word: str) -> bool:
+    """Whether a one-word verdict reply starts with word, past the quotes, markdown and punctuation a model may
+    wrap it in: 'Yes', **Yes**, "Yes.", `yes`."""
+    return bool(re.match(rf"[\W_]*{word}", reply, re.IGNORECASE))
+
+
 def _doc_title(m: dict, link: str) -> str:
     """title (front matter, page/video/faq titles) → the document's top heading (first
     entry of the chunk's hierarchy) → last URL segment."""
@@ -114,9 +121,10 @@ def _doc_sources(messages) -> list[dict]:
             continue
         result = _parse_tool_content(msg.content)
         for c in result if isinstance(result, list) else [result]:
-            m = c.get("metadata", {}) if isinstance(c, dict) else {}
+            m = c.get("metadata") if isinstance(c, dict) else None
+            m = m if isinstance(m, dict) else {}  # null or odd metadata: no link, like none
             link = m.get("page_url")
-            if not link or link in seen:
+            if not link or not isinstance(link, str) or link in seen:
                 continue
             seen.add(link)
             out.append({"title": _doc_title(m, link), "link": link, "type": m.get("doc_type", "")})
@@ -279,18 +287,23 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
 
     async def input_guardrail(state: BotState):
         """
-        Yes/no LLM screen of the raw input; "yes" → refuse and end the run.
+        Yes/no LLM screen of the raw input and, side by side, of contextualize's rewrite when it differs: the
+        agent answers the rewrite (after a refusal, "do it anyway" can become the refused request). Either
+        "yes" → refuse and end the run.
         """
-        try:
+        async def screen(text):
             if decide:
-                answers = await decide({"message": state["input"]}, rules)
-                blocked = any(a["noul"] > config.DECISION_YES for a in answers.values())
-            else:
-                resp = await llm.ainvoke([
-                    ("system", prompts.INPUT_GUARDRAIL_SYSTEM),
-                    ("human", prompts.INPUT_GUARDRAIL_HUMAN.format(input=state["input"])),
-                ])
-                blocked = resp.text.strip().lower().startswith("yes")
+                answers = await decide({"message": text}, rules)
+                return any(a["noul"] > config.DECISION_YES for a in answers.values())
+            resp = await llm.ainvoke([
+                ("system", prompts.INPUT_GUARDRAIL_SYSTEM),
+                ("human", prompts.INPUT_GUARDRAIL_HUMAN.format(input=text)),
+            ])
+            return _says(resp.text, "yes")
+
+        try:
+            # one screen without history (the question is the input), two with a rewrite
+            blocked = any(await asyncio.gather(*map(screen, dict.fromkeys([state["input"], state["question"]]))))
         except Exception as e:
             # provider-side content filter (e.g. Azure jailbreak detection) rejects the
             # check request itself — that upstream verdict IS a block
@@ -319,7 +332,7 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
             if not _content_filtered(e):
                 raise
             return {"question": state["input"]}
-        return {"question": resp.text.strip()}
+        return {"question": resp.text.strip() or state["input"]}  # an empty rewrite would leave the agent nothing
 
     async def classify(state: BotState):
         """
@@ -414,6 +427,8 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
         finish drops the follow-ups, and no disclaimers follow).
         """
         # no deterministic name-normalising pass — the agent prompt already enforces the short name
+        if state.get("blocked"):  # main_agent's own call was filtered: rejected already, its REJECT is no answer to check
+            return {}
         try:
             if decide:
                 answers = await decide({"question": state["question"], "answer": state["answer"]}, {"helpful": {
@@ -423,7 +438,7 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
                 resp = await llm.ainvoke([
                     ("human", prompts.OUTPUT_GUARDRAIL_HUMAN.format(input=state["question"], answer=state["answer"])),
                 ])
-                blocked = not resp.text.strip().lower().startswith("yes")
+                blocked = not _says(resp.text, "yes")
         except Exception as e:
             # provider-side content filter rejects the check request (i.e. the answer) — a block
             if not _content_filtered(e):
@@ -432,6 +447,18 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
         if blocked:
             return {"blocked": "output", "answer": REJECT, "sources": {}, "sources_md": "", "kg": []}
         return {"blocked": None}
+
+    async def main_agent(state: BotState):
+        """
+        run_agent, but a provider content filter on the agent's own call (e.g. on a tool result it read) rejects
+        the answer as output_guardrail would, instead of failing the chat.
+        """
+        try:
+            return await run_agent(state)
+        except Exception as e:
+            if not _content_filtered(e):
+                raise
+            return {"blocked": "output", "answer": REJECT, "sources": {}, "sources_md": "", "kg": []}
 
     async def suggest_followups(state: BotState):
         """
@@ -445,8 +472,9 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
                     input=state["question"], answer=state["answer"])),
             ])
             parsed = [q.strip() for q in MarkdownListOutputParser().parse(resp.text)]
-        except Exception:
-            # followups are decorative — never lose a good answer over them
+        except Exception as e:
+            # followups are decorative — never lose a good answer over them; but say why (e.g. a bad prompt)
+            log.warning("follow-ups skipped: %s: %s", type(e).__name__, e)
             parsed = []
         return {"followups": [q for q in parsed if q.lower() != "none"][:prompts.FOLLOWUPS]}
 
@@ -521,7 +549,7 @@ def build_graph(llm, agent, predefined: dict, tools=(), nodes=None):
                    *((name, extra(name, fn, "after_agent", fields)) for name, fn, fields in extras["after_agent"])]
     disclaimer = [("append_disclaimer", append_disclaimer)] if prompts.APPEND_DISCLAIMER else []
     for name, fn in [("input_guardrail", input_guardrail), ("contextualize", contextualize),
-                     ("classify", classify), *before, ("main_agent", run_agent), *after_agent,
+                     ("classify", classify), *before, ("main_agent", main_agent), *after_agent,
                      *after_finish, *disclaimer]:
         g.add_node(name, announce(name, fn))
     g.add_node("gate", gate)  # not announced: instant, no step a user would wait on

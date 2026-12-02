@@ -28,7 +28,9 @@ and the MCP re-check loop in `api.py`.
 - `contextualize` rewrites follow-ups into standalone questions using `chat_history` (no LLM call
   without history)
 - `input_guardrail` yes/no LLM check of the raw message against the policy checklist in
-  `config/prompts.yaml` (on-topic only, no jailbreaks/abuse/etc.); blocked → canned refusal
+  `config/prompts.yaml` (on-topic only, no jailbreaks/abuse/etc.); blocked → canned refusal. When
+  `contextualize` rewrote the message, the rewrite (what the agent answers) is checked too, side by side
+  (one more LLM call): after a refusal, "do it anyway" can be rewritten into the refused request
 - `classify` sends flag-r topics straight to a canned response; flag-a topics get a disclaimer appended after the answer
 - `input_guardrail` and `classify` run side by side, one LLM round trip instead of two (about 1.6 s
   off every chat); `gate` joins them, and a blocked input gets the refusal whatever `classify` matched.
@@ -37,7 +39,7 @@ and the MCP re-check loop in `api.py`.
 - `main_agent` calls tools on the MCP servers in `mcp_servers.yaml` (MCP over HTTP; BDC: docs, Dug,
   publications)
 - `output_guardrail` self-checks the answer against the question; a hard block like the input
-  guardrail (a "No" or a provider content filter → canned reject reply, `blocked: "output"`, no
+  guardrail (a "No" or a provider content filter, on the check or on the agent's own call → canned reject reply, `blocked: "output"`, no
   disclaimers, follow-ups or `after_finish` steps; drawn as `finish`'s "done or blocked" edge)
 - `suggest_followups` decides if follow-up questions would help and suggests as many as
   `followups` in `config/project.yaml` (default 3; list of strings in the `followups` response
@@ -96,7 +98,8 @@ and the MCP re-check loop in `api.py`.
   LLM call (`form_offer_human`) names the form the user explicitly needs, usually none. A form offered
   before in the conversation (the web client sends them back as `client_state.offered_forms`,
   `[{id, question}]`) is offered again only when one more LLM call (`form_offer_again_human`) says the user
-  needs it for a new request, not for one it was offered for. Its field `form_offer` is `{question, forms: [{id, title, url}]}`, the question being the
+  needs it for a new request, not for one it was offered for (it gets the last 3 such questions, each cut to
+  300 characters). Its field `form_offer` is `{question, forms: [{id, title, url}]}`, the question being the
   contextualized one the side panel drafts from (`null` with no offer, on a rejected answer, and while
   bdc-side-panel is down: a 3 s timeout, logged as a warning).
 - `output_guardrail`, `suggest_followups` and the `after_agent` nodes run side by side; `finish` joins them
@@ -136,7 +139,7 @@ Optional: CORS_ORIGINS (comma-separated browser origins, default *) and API_PORT
 Also optional: COMPLETION_TEMPERATURE (default 0), COMPLETION_REASONING_EFFORT (unset for
 non-reasoning models like gpt-4o-mini, which reject it; `none`/`low`/`medium`/`high` for reasoning models like
 gpt-6-luna; above `none` the temperature is not sent and calls go through the Responses API, the only one where
-gpt-6-luna calls tools while reasoning), LOG_LEVEL (default WARNING), MCP_RETRY_SECONDS (default 300: how often
+gpt-6-luna calls tools while reasoning), LOG_LEVEL (default WARNING), MCP_RETRY_SECONDS (default 300, at least 5: how often
 unavailable MCP servers are retried and live ones re-checked), and — for the demo scripts — DOC_MCP_DIR (default ../bdc-doc-mcp), SIDE_PANEL_DIR (default
 ../bdc-side-panel) and START_TIMEOUT (default 30 seconds per service).
 
@@ -191,10 +194,12 @@ tool call, coloured by category (hover a node for its details), with the same MC
    steps of your own, in `nodes.py`, each with its settings (see examples/bdc: `related_work`, with
    its `label` and `tool` here and `related_keywords_human`/`related_filter_human` in prompts.yaml).
 2. `config/prompts.yaml`: read through once; the policy checklist and the agent's house rules
-   are where projects differ most. Keep the `{input}`/`{answer}`/`{topics}`/`{date}`/`{tools}` slots.
+   are where projects differ most. Keep the `{input}`/`{answer}`/`{topics}`/`{date}`/`{tools}` slots; in a
+   prompt that has them, a literal `{` or `}` (e.g. a JSON example) is written twice, `{{`/`}}`, or startup fails.
    `agent_system`'s `{tools}` gets each server's `prompt:` from `mcp_servers.yaml` (step 4); with none,
    the whole line holding `{tools}` is left out, so put the sentence introducing the tools on it.
-3. `config/predefined_responses.yaml`: add canned answers (`flag: r`) and disclaimers (`flag: a`), each with an optional `link`.
+3. `config/predefined_responses.yaml`: add canned answers (`flag: r`) and disclaimers (`flag: a`), each with an optional `link`
+   (any other flag, or none, fails startup).
 4. `config/mcp_servers.yaml`: point `r_doc_mcp.url` at your r-doc-mcp server; add a block for
    every other MCP server the bot may call. Its `prompt: |` tells the agent when and how to use the
    server's tools (same `${placeholders}` as prompts.yaml); it goes into `agent_system` at `{tools}`
@@ -286,7 +291,8 @@ served at once: the push goes through that same process, so no restart is needed
 optionally `"client_state": {...}`, what the client sends back about itself for your nodes (state
 `client_state`; the BDC web client: the forms it was offered), returns `{"answer", "blocked", "topics", "followups", "sources", "sources_md", "kg", "mcp_errors"}`, plus the
 `fields` your nodes list in `project.yaml`, if any. The server is stateless —
-the client keeps history. `sources` is the distinct documents behind the agent's `search_docs` chunks,
+the client keeps history. `input` and each history message may be up to 20,000 characters, each role `user` or
+`assistant`; anything else is a `422`. Of a longer history than 200 messages, only the last 200 are used. `sources` is the distinct documents behind the agent's `search_docs` chunks,
 `{"r-doc": [{title, link, type}]}`, deduplicated on link and in relevance order (empty for canned,
 blocked replies), plus any sources an interceptor attaches to tool results (structured content
 `"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug cites, under `"dug"`, and papers

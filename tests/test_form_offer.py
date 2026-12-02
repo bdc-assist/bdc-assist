@@ -255,3 +255,30 @@ def test_needs_its_prompts(offer, monkeypatch):
     monkeypatch.setattr(config, "get_decider", lambda: object())
     with pytest.raises(ValueError, match="form_offer_decision"):
         make(FakeLLM())
+
+
+def test_a_new_request_in_quotes_or_markdown_still_counts(offer):
+    make, _, _ = offer
+    for reply in ("**New**", '"new"', "`New request`"):
+        assert run(make(FakeLLM(reply)), answer=LINKS_GH, **EARLIER)["form_offer"]["forms"] == [OFFER_GH], reply
+    assert run(make(FakeLLM("**Same**")), answer=LINKS_GH, **EARLIER) == {}
+
+
+def test_only_the_last_few_earlier_questions_go_in_the_prompt_each_cut_short(offer):
+    # client_state is the client's: a long conversation, or a client sending a huge question, can't swell the prompt
+    make, _, _ = offer
+    llm = FakeLLM("same")
+    node = make(llm)
+    kept, chars = node.__globals__["EARLIER_KEPT"], node.__globals__["EARLIER_CHARS"]
+    sent = [{"id": "get-help", "question": f"Q{n} " + "x" * 10_000} for n in range(kept + 2)]
+    run(node, answer=LINKS_GH, client_state={"offered_forms": sent})
+    earlier = [line for line in llm.seen[0].splitlines() if line.startswith("- Q")]
+    assert [q.split()[1] for q in earlier] == [f"Q{n}" for n in range(2, kept + 2)]
+    assert all(len(q) == len("- ") + chars for q in earlier) and len(llm.seen[0]) < 2_000
+
+
+def test_a_literal_brace_in_a_form_prompt_fails_startup(offer, monkeypatch):
+    make, _, _ = offer
+    monkeypatch.setitem(prompts.PROMPTS, "form_offer_again_human", 'JSON {"form": 1} {form} {earlier} {input} {answer}')
+    with pytest.raises(ValueError, match=r"prompts.yaml \[form_offer_again_human\]: can't be filled"):
+        make(FakeLLM())
