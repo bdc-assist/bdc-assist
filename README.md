@@ -28,7 +28,9 @@ and the MCP re-check loop in `api.py`.
 - `contextualize` rewrites follow-ups into standalone questions using `chat_history` (no LLM call
   without history)
 - `input_guardrail` yes/no LLM check of the raw message against the policy checklist in
-  `config/prompts.yaml` (on-topic only, no jailbreaks/abuse/etc.); blocked → canned refusal
+  `config/prompts.yaml` (on-topic only, no jailbreaks/abuse/etc.); blocked → canned refusal. When
+  `contextualize` rewrote the message, the rewrite (what the agent answers) is checked too, side by side
+  (one more LLM call): after a refusal, "do it anyway" can be rewritten into the refused request
 - `classify` sends flag-r topics straight to a canned response; flag-a topics get a disclaimer appended after the answer
 - `input_guardrail` and `classify` run side by side, one LLM round trip instead of two (about 1.6 s
   off every chat); `gate` joins them, and a blocked input gets the refusal whatever `classify` matched.
@@ -37,7 +39,7 @@ and the MCP re-check loop in `api.py`.
 - `main_agent` calls tools on the MCP servers in `mcp_servers.yaml` (MCP over HTTP; BDC: docs, Dug,
   publications)
 - `output_guardrail` self-checks the answer against the question; a hard block like the input
-  guardrail (a "No" or a provider content filter → canned reject reply, `blocked: "output"`, no
+  guardrail (a "No" or a provider content filter, on the check or on the agent's own call → canned reject reply, `blocked: "output"`, no
   disclaimers, follow-ups or `after_finish` steps; drawn as `finish`'s "done or blocked" edge)
 - `suggest_followups` decides if follow-up questions would help and suggests as many as
   `followups` in `config/project.yaml` (default 3; list of strings in the `followups` response
@@ -87,6 +89,19 @@ and the MCP re-check loop in `api.py`.
   found, and on a rejected answer). A failure or an 8 s timeout means no papers
   (logged as a warning); a server down at startup (its stand-in loaded) means no `related_work`
   step until it is back, and a `tool` not among the tools is logged as a warning.
+  `form_offer` (`after_agent`) offers a BDC site form for the web client to prefill in its side panel
+  (bdc-side-panel, a service of its own): the forms are bdc-side-panel's `GET /tools`, at its
+  `side_panel_url` setting (or `SIDE_PANEL_URL`). One form at most: a form whose page the answer links in its
+  text is offered with no LLM call; when it links or cites several (a search about one form brings back all
+  of them), one LLM call (`form_offer_pick_human`) picks the one the question is about; when it cites none, or
+  one only among its sources (retrieved, not linked: a login problem can bring back Contact BDC's page), one
+  LLM call (`form_offer_human`) names the form the user explicitly needs, usually none. A form offered
+  before in the conversation (the web client sends them back as `client_state.offered_forms`,
+  `[{id, question}]`) is offered again only when one more LLM call (`form_offer_again_human`) says the user
+  needs it for a new request, not for one it was offered for (it gets the last 3 such questions, each cut to
+  300 characters). Its field `form_offer` is `{question, forms: [{id, title, url}]}`, the question being the
+  contextualized one the side panel drafts from (`null` with no offer, on a rejected answer, and while
+  bdc-side-panel is down: a 3 s timeout, logged as a warning).
 - `output_guardrail`, `suggest_followups` and the `after_agent` nodes run side by side; `finish` joins them
 - `append_disclaimer` appends the flag-a disclaimers to an answer that passed (only when a flag-a
   topic matched). Optional: `append_disclaimer: false` leaves the step out (the texts stay in the
@@ -106,7 +121,7 @@ config/predefined_responses.yaml topic → {response, flag: r|a, link}
 config/mcp_servers.yaml          MCP servers the agent calls and how to use each one's tools (add a block per extra tool server)
 <config dir>/interceptors.py     optional: tool-call interceptors, named per server in mcp_servers.yaml
 <config dir>/nodes.py            optional: extra workflow nodes, named in project.yaml's extra_nodes
-examples/bdc/                    the four files as used for NHLBI BioData Catalyst, plus interceptors.py (Dug knowledge graphs), nodes.py (related_work),
+examples/bdc/                    the four files as used for NHLBI BioData Catalyst, plus interceptors.py (Dug knowledge graphs), nodes.py (related_work, form_offer),
                                  sample_questions.yaml, sample_responses.md (what the API returned for them) and
                                  sample_mcp_responses.md (the raw MCP tool results behind those answers)
 examples/fastapi/                the four files for a FastAPI docs bot (the doc server only, no interceptors),
@@ -124,8 +139,9 @@ Optional: CORS_ORIGINS (comma-separated browser origins, default *) and API_PORT
 Also optional: COMPLETION_TEMPERATURE (default 0), COMPLETION_REASONING_EFFORT (unset for
 non-reasoning models like gpt-4o-mini, which reject it; `none`/`low`/`medium`/`high` for reasoning models like
 gpt-6-luna; above `none` the temperature is not sent and calls go through the Responses API, the only one where
-gpt-6-luna calls tools while reasoning), LOG_LEVEL (default WARNING), MCP_RETRY_SECONDS (default 300: how often
-unavailable MCP servers are retried and live ones re-checked), and — for the demo scripts — DOC_MCP_DIR (default ../bdc-doc-mcp) and START_TIMEOUT (default 30 seconds per service).
+gpt-6-luna calls tools while reasoning), LOG_LEVEL (default WARNING), MCP_RETRY_SECONDS (default 300, at least 5: how often
+unavailable MCP servers are retried and live ones re-checked), and — for the demo scripts — DOC_MCP_DIR (default ../bdc-doc-mcp), SIDE_PANEL_DIR (default
+../bdc-side-panel) and START_TIMEOUT (default 30 seconds per service).
 
 Optional, Microsoft Decision-1: `USE_DECISION_MODEL=true` has it make the yes/no and pick-one decisions in
 place of the chat model: `input_guardrail` (one yes/no per rule in `prompts.yaml`'s
@@ -144,8 +160,8 @@ Start the model endpoints first; the scripts don't: the embedding endpoint in r-
 (default local Ollama: `ollama serve`) and the completion endpoint in this `.env` (nothing to start
 for hosted OpenAI). Neither is checked at startup — a missing one fails at the first chat.
 
-Everything at once (doc MCP server, artie-mcp when `<CONFIG_DIR>/mcp_servers.yaml` lists `artie_mcp`, and
-r-assist; Ctrl-C stops what it started):
+Everything at once (doc MCP server, artie-mcp when `<CONFIG_DIR>/mcp_servers.yaml` lists `artie_mcp`,
+bdc-side-panel when `SIDE_PANEL_DIR` is checked out, and r-assist; Ctrl-C stops what it started):
 
 ```bash
 ./demo_services.sh       # Linux / Git Bash
@@ -201,10 +217,12 @@ docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/config -v "$PWD/my-bot:/c
    steps of your own, in `nodes.py`, each with its settings (see examples/bdc: `related_work`, with
    its `label` and `tool` here and `related_keywords_human`/`related_filter_human` in prompts.yaml).
 2. `config/prompts.yaml`: read through once; the policy checklist and the agent's house rules
-   are where projects differ most. Keep the `{input}`/`{answer}`/`{topics}`/`{date}`/`{tools}` slots.
+   are where projects differ most. Keep the `{input}`/`{answer}`/`{topics}`/`{date}`/`{tools}` slots; in a
+   prompt that has them, a literal `{` or `}` (e.g. a JSON example) is written twice, `{{`/`}}`, or startup fails.
    `agent_system`'s `{tools}` gets each server's `prompt:` from `mcp_servers.yaml` (step 4); with none,
    the whole line holding `{tools}` is left out, so put the sentence introducing the tools on it.
-3. `config/predefined_responses.yaml`: add canned answers (`flag: r`) and disclaimers (`flag: a`), each with an optional `link`.
+3. `config/predefined_responses.yaml`: add canned answers (`flag: r`) and disclaimers (`flag: a`), each with an optional `link`
+   (any other flag, or none, fails startup).
 4. `config/mcp_servers.yaml`: point `r_doc_mcp.url` at your r-doc-mcp server; add a block for
    every other MCP server the bot may call. Its `prompt: |` tells the agent when and how to use the
    server's tools (same `${placeholders}` as prompts.yaml); it goes into `agent_system` at `{tools}`
@@ -265,7 +283,10 @@ edit each repo's `config/*.yaml` for your own project.
    This reuses the doc service from step 3 on `MCP_PORT` (8001), or starts it if it isn't up. It
    also starts artie-mcp on 8002 (from
    `ARTIE_MCP_DIR`, default `../artie-mcp`; only when the config lists `artie_mcp`, as
-   `examples/bdc` does) and the r-assist API on `API_PORT` (8010), reuses any already up, and stops what it started on Ctrl-C. The bot connects to
+   `examples/bdc` does), bdc-side-panel on its `SIDE_PANEL_PORT` (8012; from `SIDE_PANEL_DIR`, default
+   `../bdc-side-panel`, skipped without a checkout: it backs the web client's form side panel, which looks
+   for it on 8012; on another port, run the client with `VITE_SIDE_PANEL_URL`; the r-assist it starts gets
+   `SIDE_PANEL_URL` for it, so `form_offer` lists that panel's forms) and the r-assist API on `API_PORT` (8010), reuses any already up, and stops what it started on Ctrl-C. The bot connects to
    every server listed in `<CONFIG_DIR>/mcp_servers.yaml` at startup; one that is unreachable is
    logged as a warning and skipped (its `stand_ins` take its place), then retried every
    `MCP_RETRY_SECONDS` until its tools load. One that goes down mid-session is dropped the same way:
@@ -283,20 +304,23 @@ it needs no server besides r-doc-mcp. Each example keeps its own data, named aft
 folder (`data/fastapi/` in r-doc-builder, the `fastapi` collection in r-doc-mcp), so switching back
 and forth never overwrites the other's; switch by editing the three `.env` files and restarting.
 
-If something is already listening on 8001, 8002 or 8010 (another stack, an old run), stop it
+If something is already listening on 8001, 8002, 8012 or 8010 (another stack, an old run), stop it
 first: `demo_services` would silently reuse it. Content re-pushed while the doc service runs is
 served at once: the push goes through that same process, so no restart is needed.
 
 ## API
 
-`POST /chat` with `{"input": "...", "chat_history": [{"role": "user|assistant", "content": "..."}]}`
-returns `{"answer", "blocked", "topics", "followups", "sources", "sources_md", "kg", "mcp_errors"}`, plus the
+`POST /chat` with `{"input": "...", "chat_history": [{"role": "user|assistant", "content": "..."}]}`, and
+optionally `"client_state": {...}`, what the client sends back about itself for your nodes (state
+`client_state`; the BDC web client: the forms it was offered), returns `{"answer", "blocked", "topics", "followups", "sources", "sources_md", "kg", "mcp_errors"}`, plus the
 `fields` your nodes list in `project.yaml`, if any. The server is stateless —
-the client keeps history. `sources` is the distinct documents behind the agent's `search_docs` chunks,
+the client keeps history. `input` and each history message may be up to 20,000 characters, each role `user` or
+`assistant`; anything else is a `422`. Of a longer history than 200 messages, only the last 200 are used. `sources` is the distinct documents behind the agent's `search_docs` chunks,
 `{"r-doc": [{title, link, type}]}`, deduplicated on link and in relevance order (empty for canned,
 blocked replies), plus any sources an interceptor attaches to tool results (structured content
 `"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug cites, under `"dug"`, and papers
-from artie-mcp, under `"artie"`, when the agent searched them; `related_work`'s are in `related`), listed under
+from artie-mcp, under `"artie"`, when the agent searched them; `related_work`'s are in `related`, and
+`form_offer`'s offered forms in `form_offer`), listed under
 their key and deduplicated on link, plus the predefined responses shown (canned answer or disclaimers)
 under `"predefined"` (`type: "predefined"`, `title` and `link` from predefined_responses.yaml; title
 defaults to the topic, link may be empty; none for blocked replies); `sources_md` is all of them as one

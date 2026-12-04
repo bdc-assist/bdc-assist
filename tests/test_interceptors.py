@@ -225,3 +225,23 @@ def test_dug_errors_and_odd_replies_go_on_untouched():
         async def handler(request, result=result):
             return result
         assert asyncio.run(bdc.dug_kg(Request(), handler)) is result
+
+
+def test_a_result_of_an_odd_shape_goes_on_without_a_graph(caplog):
+    # a null list where to_kg expects one: raising would have the tool retry dug, drop its good answer and report
+    # the server down (an agent rebuild); the agent gets the result as is, and the log says why there's no graph
+    spec = importlib.util.spec_from_file_location("bdc_interceptors", "examples/bdc/interceptors.py")
+    bdc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bdc)
+
+    class Request:
+        name, args = "find_cohort_variables", {"concepts": ["asthma"]}
+
+    for reply in ({"feasible_studies": None, "partial_studies": []},
+                  {"variables": [{"variable_id": "v", "matched_concepts": None}]}):
+        result = CallToolResult(content=[TextContent(type="text", text=json.dumps(reply))])
+
+        async def handler(request, result=result):
+            return result
+        assert asyncio.run(bdc.dug_kg(Request(), handler)) is result
+    assert "dug_kg: no graph for find_cohort_variables" in caplog.text
