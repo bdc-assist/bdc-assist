@@ -6,11 +6,12 @@ import logging
 import time
 from collections import deque
 from contextlib import aclosing, asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import prompts
 from .agent import build_agent, close_sessions, recheck
@@ -19,14 +20,28 @@ from .graph import build_graph, load_nodes, node_fields
 from .prompts import load_predefined_responses
 
 
+# generous caps (a pasted log fits; a pasted book doesn't): every message goes to the LLM, contextualize sends them all
+MAX_CHARS = 20_000  # the input, and each chat_history message
+MAX_HISTORY = 200  # chat_history messages kept, the last ones: the web client sends every earlier turn
+
+
 class Message(BaseModel):
-    role: str  # "user" | "assistant"
-    content: str
+    role: Literal["user", "assistant"]  # "system" would inject a system message; another role fails the chat
+    content: str = Field(max_length=MAX_CHARS)
 
 
 class ChatRequest(BaseModel):
-    input: str
+    input: str = Field(max_length=MAX_CHARS)
     chat_history: list[Message] = []
+    # what the client sends back about itself, for config nodes (the web client: the forms it was offered); the
+    # server is stateless, so this is the only memory they get beyond the chat history
+    client_state: dict = {}
+
+    @field_validator("chat_history")
+    @classmethod
+    def _recent(cls, history):
+        # a long conversation goes on with its latest turns, not a 422 (the client can't trim it)
+        return history[-MAX_HISTORY:]
 
 
 class ChatResponse(BaseModel):
@@ -202,7 +217,7 @@ def final(state) -> dict:
             **{f: state.get(f) for f in extra_fields}}
 
 
-async def stream_chat(graph, input: str, chat_history: list):
+async def stream_chat(graph, input: str, chat_history: list, client_state: dict | None = None):
     """SSE events, one JSON object each:
       {"type": "node", "node", "label"?}  a graph node started (progress); label: a config node's
                                   "label" in project.yaml, if any
@@ -220,7 +235,7 @@ async def stream_chat(graph, input: str, chat_history: list):
     state = {}
     try:
         async for mode, chunk in graph.astream(
-            {"input": input, "chat_history": chat_history},
+            {"input": input, "chat_history": chat_history, "client_state": client_state or {}},
             stream_mode=["custom", "values"],
         ):
             if mode == "values":
@@ -241,7 +256,7 @@ async def chat_stream(req: ChatRequest):
     if admission.full():
         raise _busy()
     history = [(m.role, m.content) for m in req.chat_history]
-    return StreamingResponse(in_turn(stream_chat(graph, req.input, history)),
+    return StreamingResponse(in_turn(stream_chat(graph, req.input, history, req.client_state)),
                              media_type="text/event-stream")
 
 
@@ -258,6 +273,7 @@ async def chat(req: ChatRequest) -> ChatResponse:
         state = await graph.ainvoke({
             "input": req.input,
             "chat_history": [(m.role, m.content) for m in req.chat_history],
+            "client_state": req.client_state,
         })
     finally:
         admission.release(time.monotonic() - start)

@@ -10,9 +10,11 @@ list. dug-mcp itself is unchanged (github.com/bdc-assist/dug-mcp, redismcp_serve
 """
 
 import json
+import logging
 
 from mcp.types import CallToolResult
 
+log = logging.getLogger(__name__)
 
 def _short(biolink):
     # "biolink.Disease" (RedisGraph label) / "biolink:related_to" -> "Disease" / "related_to"
@@ -134,13 +136,18 @@ async def dug_kg(request, handler):
         return result
     if not isinstance(data, dict):
         return result
-    kg = to_kg(request.name, data)
+    try:
+        kg = to_kg(request.name, data)
+        kg = kg and entry(request.name, request.args, data, kg)
+    except Exception as e:  # noqa: BLE001 - e.g. a null list: raising would retry dug, drop its answer and call it down
+        log.warning("dug_kg: no graph for %s, its result goes on as is (%s: %s)", request.name, type(e).__name__, e)
+        return result
     cited = [s for s in data.get("_sources") or [] if isinstance(s, dict) and s.get("link")]
     if not kg and not cited:
         return result
     structured = dict(result.structuredContent or {})
     if kg:
-        structured["kg"] = entry(request.name, request.args, data, kg)
+        structured["kg"] = kg
     if cited:  # {title, link, type: "dbgap-study"}, one per study; r-assist lists them under sources
         structured["sources"] = {"dug": [{"title": s.get("title"), "link": s["link"], "type": s.get("type", "")}
                                          for s in cited]}

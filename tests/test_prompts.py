@@ -119,7 +119,9 @@ def test_bdc_finds_related_papers():
     p = _reload(ROOT / "examples" / "bdc")
     assert p.PROJECT["extra_nodes"] == {
         "after_agent": {"related_work": {"label": "Finding related papers…", "tool": "search_publications",
-                                         "fields": ["related"]}}}
+                                         "fields": ["related"]},
+                        "form_offer": {"label": "Checking for a form…", "side_panel_url": "http://127.0.0.1:8012",
+                                       "fields": ["form_offer"]}}}
     keywords, fit = p.PROMPTS["related_keywords_human"], p.PROMPTS["related_filter_human"]
     assert "- none" in keywords.format(input="q", answer="a")
     # every paper in the list used BDC: a "BioData Catalyst (BDC)" term matched all of them (live, 2026-10-30)
@@ -130,6 +132,26 @@ def test_bdc_finds_related_papers():
     assert "about using BDC itself" in keywords
     # and of what the search finds, only papers that fit are shown
     assert "- none" in fit.format(input="q", answer="a", papers="1. T")
+
+
+def test_bdc_offers_forms():
+    # form_offer: the LLM names the form the user needs by its number, or none (the usual case)
+    p = _reload(ROOT / "examples" / "bdc")
+    text = p.PROMPTS["form_offer_human"].format(input="q", answer="a", forms="1. Get Help")
+    assert "1. Get Help" in text and '"none"' in text and "Most questions need none" in text
+    assert "`forms`" in p.PROMPTS["form_offer_decision"]
+    # several cited forms: the one the question is about, "none" only when none fits
+    text = p.PROMPTS["form_offer_pick_human"].format(input="q", answer="a", forms="1. Get Help\n2. Contact BDC")
+    assert "2. Contact BDC" in text and "one form at a time" in text and "${" not in text
+    assert "`forms`" in p.PROMPTS["form_offer_pick_decision"]
+    # a form offered before: again only for a new request
+    text = p.PROMPTS["form_offer_again_human"].format(form="Get Help", earlier="- Who fixes my login loop?",
+                                                      input="q", answer="a")
+    assert '"Get Help"' in text and "- Who fixes my login loop?" in text and '"new" or "same"' in text
+    assert "${" not in text and "`offered_for`" in p.PROMPTS["form_offer_again_decision"]
+    # from titles alone, "Contact BDC" reads like the place for a support problem (seen live, Decision-1 and LLM)
+    for k in ("form_offer_human", "form_offer_decision", "form_offer_pick_human", "form_offer_pick_decision"):
+        assert "Get Help is for support" in p.PROMPTS[k] and "not support" in p.PROMPTS[k], k
 
 
 def test_a_key_written_twice_fails(tmp_path, monkeypatch):
@@ -168,3 +190,29 @@ def test_each_config_starts_with_the_decision_model_on(monkeypatch):
         assert len(rules) >= 10 and all("`message`" in r for r in rules), (folder.name, rules)
         if folder.name == "bdc":
             assert "`papers[2]`" in p.PROMPTS["related_filter_decision"].format(n=2)
+
+
+def test_a_predefined_response_needs_flag_r_or_a(tmp_path):
+    # no flag failed every chat matching the topic; flag R matched it but gave no answer and no disclaimer
+    for flag in ("", "\n  flag: R", "\n  flag: x"):
+        (tmp_path / "p.yaml").write_text(f"FISMA:\n  response: canned{flag}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match=r"predefined_responses.yaml \[FISMA\]: flag r"):
+            prompts.load_predefined_responses(tmp_path / "p.yaml")
+    (tmp_path / "p.yaml").write_text("FISMA:\n  response: canned\n  flag: r\n", encoding="utf-8")
+    assert prompts.load_predefined_responses(tmp_path / "p.yaml")["fisma"]["flag"] == "r"
+
+
+def test_a_literal_brace_in_a_filled_prompt_fails_startup(tmp_path):
+    # in input_guardrail_human it failed every chat (a 500), in suggest_followups_human it lost the follow-ups unseen
+    for name in ("project.yaml", "prompts.yaml"):
+        (tmp_path / name).write_text((ROOT / "config" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    good = yaml.safe_load((tmp_path / "prompts.yaml").read_text(encoding="utf-8"))
+    for key, extra in (("input_guardrail_human", 'Answer as JSON, like {"blocked": true}'),
+                       ("suggest_followups_human", "Unbalanced { here"), ("sources_item", "{nope}")):
+        bad = {**good, key: good[key] + "\n" + extra}
+        (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(bad), encoding="utf-8")
+        with pytest.raises(ValueError, match=rf"prompts.yaml \[{key}\]: can't be filled"):
+            _reload(tmp_path)
+    doubled = {**good, "input_guardrail_human": good["input_guardrail_human"] + '\nLike {{"blocked": true}}'}
+    (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(doubled), encoding="utf-8")
+    assert '{"blocked": true}' in _reload(tmp_path).INPUT_GUARDRAIL_HUMAN.format(input="q")
