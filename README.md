@@ -186,6 +186,30 @@ with `?api=http://host:port`). `tests/ui/kg_demo.html` asks one question and dra
 tool call, coloured by category (hover a node for its details), with the same MCP warning. To try it without any real services:
 `uv run python tests/_stub_stream_server.py` serves a fake slow agent on :8011.
 
+### Container image
+
+CI builds `ghcr.io/bdc-assist/bdc-assist:sha-<commit>` on every push to `main` (`.github/workflows/ci.yml`).
+It runs `uvicorn r_assist.api:app` on `$PORT` (default `8000`) as UID `10001`; health: `GET /health`.
+The config folders ship in the image and `CONFIG_DIR` picks one (default `config/`; the BDC bot:
+`/app/examples/bdc`). To change what a deployment runs:
+
+- **Addresses:** `<SERVER>_URL` env vars replace that server's `url` in `mcp_servers.yaml`;
+  `SIDE_PANEL_URL` replaces the BDC bot's `side_panel_url` in `project.yaml`.
+- **Server list:** mount your own `mcp_servers.yaml` over the image's copy (it carries each server's tool
+  `prompt:` too).
+- **A different assistant** made only of YAML (like `examples/fastapi`): mount its folder and point
+  `CONFIG_DIR` at it.
+
+Python files (`nodes.py`, `interceptors.py`) only ever come from the image, so they are scanned and signed.
+
+```bash
+docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/app/examples/bdc \
+  -e R_DOC_MCP_URL=http://doc-mcp:8001/mcp <image>                                      # BDC bot, new address
+docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/app/examples/bdc \
+  -v "$PWD/mcp_servers.yaml:/app/examples/bdc/mcp_servers.yaml:ro" <image>              # BDC bot, own server list
+docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/config -v "$PWD/my-bot:/config:ro" <image>   # YAML-only bot
+```
+
 ## Configure for your project
 
 1. `config/project.yaml`: set `name`, `short_name`, `assistant_name`, and `followups` (how many follow-up questions to suggest);

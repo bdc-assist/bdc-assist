@@ -8,3 +8,5 @@ CLAUDE.md
 !/.env.example
 !/.env.server.example
 !/.gitattributes
+!/.dockerignore
+!/.github
