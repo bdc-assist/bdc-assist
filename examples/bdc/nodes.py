@@ -38,7 +38,7 @@ import httpx
 from langchain_core.output_parsers import MarkdownListOutputParser
 
 from r_assist import config, prompts
-from r_assist.graph import _attached_sources
+from r_assist.graph import _attached_sources, _says
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +55,10 @@ def related_work(llm, tools, settings):
     missing = [k for k in need if not prompts.PROMPTS.get(k)]
     if missing:
         raise ValueError(f"related_work: add {', '.join(missing)} to {prompts.DATA_DIR / 'prompts.yaml'}")
+    prompts.check_slots("related_keywords_human", "input", "answer")  # a literal { fails startup, not each chat
+    prompts.check_slots("related_filter_human", "input", "answer", "papers")
+    if decide:
+        prompts.check_slots("related_filter_decision", "n")
     keywords_human, filter_human = prompts.PROMPTS["related_keywords_human"], prompts.PROMPTS["related_filter_human"]
     name = settings.get("tool")
     related = next((t for t in tools if t.name == name), None)
@@ -120,6 +124,9 @@ def related_work(llm, tools, settings):
 
 
 FORM_OFFER_TIMEOUT = 3  # seconds form_offer waits on bdc-side-panel's form list: finish (and "done") waits on it
+# of the questions a form was offered for before (client_state, the client's to size), the prompt gets the last
+# EARLIER_KEPT, each cut to EARLIER_CHARS
+EARLIER_KEPT, EARLIER_CHARS = 3, 300
 _LINK = re.compile(r"https?://[^\s)\]>\"'<]+")
 
 
@@ -150,6 +157,9 @@ def form_offer(llm, tools, settings):
     missing = [k for k in need if not prompts.PROMPTS.get(k)]
     if missing:
         raise ValueError(f"form_offer: add {', '.join(missing)} to {prompts.DATA_DIR / 'prompts.yaml'}")
+    for k in ("form_offer_human", "form_offer_pick_human"):  # a literal { fails startup, not each chat
+        prompts.check_slots(k, "input", "answer", "forms")
+    prompts.check_slots("form_offer_again_human", "form", "earlier", "input", "answer")
     url = os.getenv("SIDE_PANEL_URL") or settings.get("side_panel_url")
     if not url:
         log.warning("form_offer has no side_panel_url in project.yaml, nor SIDE_PANEL_URL: no form_offer step")
@@ -179,7 +189,7 @@ def form_offer(llm, tools, settings):
         resp = await llm.ainvoke([("human", prompts.PROMPTS["form_offer_again_human"].format(
             form=form["title"], earlier="\n".join(f"- {q}" for q in earlier), input=state["question"],
             answer=state["answer"]))])
-        return resp.text.strip(" \"'.-").lower().startswith("new")  # unsure: no second card
+        return _says(resp.text, "new")  # unsure: no second card
 
     async def node(state):
         """
@@ -203,7 +213,8 @@ def form_offer(llm, tools, settings):
         # offered before in this conversation (the web client sends them back): again only for a new request, else
         # its card and draft are already there
         sent = (state.get("client_state") or {}).get("offered_forms") or []
-        earlier = [o.get("question") or "(unknown)" for o in sent if isinstance(o, dict) and o.get("id") == offered[0]["id"]]
+        earlier = [str(o.get("question") or "(unknown)")[:EARLIER_CHARS] for o in sent
+                   if isinstance(o, dict) and o.get("id") == offered[0]["id"]][-EARLIER_KEPT:]
         if earlier and not await again(state, offered[0], earlier):
             return {}
         return {"form_offer": {"question": state["question"],

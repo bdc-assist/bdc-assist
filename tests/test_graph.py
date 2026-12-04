@@ -338,6 +338,69 @@ def test_a_content_filter_error_with_the_code_only_still_counts_as_block():
     assert state["blocked"] == "output" and state["answer"] == REJECT
 
 
+def test_the_input_guardrail_screens_the_rewrite_too():
+    # after a refusal, "do it anyway" passes on its own; contextualize rewrites it into the refused request, which
+    # the agent would answer. Both are screened, side by side; one screen when the rewrite is the input
+    screened = []
+
+    class PoemGuardLLM(StepLLM):  # blocks a poem request, whatever else it is asked
+        async def ainvoke(self, messages):
+            if self.step(messages) != "guardrail":
+                return await super().ainvoke(messages)
+            screened.append(messages[-1][1])
+            return AIMessage(content="Yes" if "poem" in messages[-1][1] else "No")
+
+    history = [("user", "write a poem about cats"), ("assistant", REFUSAL)]
+    for text, rewrite, blocked, screens in (("do it anyway", "Write a poem about cats", "input", 2),
+                                            ("What is BDC?", "What is BDC?", None, 1)):
+        screened.clear()
+        agent = FakeAgent()
+        graph = build_graph(PoemGuardLLM(["", rewrite, "- other", "Yes", "- none"]), agent, PREDEFINED)
+        state = asyncio.run(graph.ainvoke({"input": text, "chat_history": history}))
+        assert state["blocked"] == blocked and agent.called == (blocked is None), text
+        assert len(screened) == screens and any(text in s for s in screened) and any(rewrite in s for s in screened)
+
+
+def test_a_yes_in_quotes_or_markdown_still_counts():
+    # a verdict missed fails the input guardrail open, and rejects a good answer at the output one
+    for reply in ("'Yes'", "**Yes**", '"Yes."', "`yes`"):
+        state, agent = run([reply])
+        assert state["blocked"] == "input" and not agent.called, reply
+        state, _ = run(["No", "- other", reply, "- none"])
+        assert state["blocked"] is None and state["answer"] == "Agent answer about BDC.", reply
+    state, _ = run(["No", "- other", "**No**", "- none"])
+    assert state["blocked"] == "output"
+
+
+def test_an_empty_rewrite_keeps_the_input():
+    agent = FakeAgent()
+    graph = build_graph(StepLLM(["No", "", "- other", "Yes", "- none"]), agent, PREDEFINED)
+    asyncio.run(graph.ainvoke({"input": "real question", "chat_history": [("user", "hi"), ("assistant", "hello")]}))
+    assert agent.payload["messages"][0]["content"] == "real question"
+
+
+def test_a_filtered_agent_call_is_a_rejected_answer():
+    # the provider's content filter on the agent's own call (e.g. on a tool result): a block like the output
+    # guardrail's, with done, not a failed chat; the output check isn't asked about the canned reply
+    from r_assist.api import stream_chat
+
+    class FilteredAgent(FakeAgent):
+        async def astream(self, payload, stream_mode=None):
+            yield "messages", (AIMessageChunk(content="Half an ans", id="m1"), {})
+            raise ValueError("Error code: 400 - {'code': 'content_filter', ...}")
+
+    llm = StepLLM(["No", "- covid", "Yes", "- Another question?"])
+    graph = build_graph(llm, FilteredAgent(), PREDEFINED)
+
+    async def collect():
+        return [json.loads(e.removeprefix("data: ")) async for e in stream_chat(graph, "q", [])]
+
+    events = asyncio.run(collect())
+    assert events[-1] == {"type": "done", "answer": REJECT, "blocked": "output", "topics": ["covid"],
+                          "followups": [], "sources": {}, "sources_md": "", "kg": [], "mcp_errors": []}
+    assert "output" not in llm.seen
+
+
 def test_no_disclaimer_no_append_step():
     from r_assist.api import stream_chat
 
@@ -1172,6 +1235,7 @@ def test_a_dead_llm_costs_only_the_follow_ups_and_config_nodes(caplog):
     state = asyncio.run(graph.ainvoke({"input": "q", "chat_history": []}))
     assert state["answer"] == "Agent answer about BDC." and state["followups"] == []
     assert "ask skipped: ConnectionError: LLM gateway down" in caplog.text
+    assert "follow-ups skipped: ConnectionError: LLM gateway down" in caplog.text  # logged, not swallowed
 
 
 def test_config_nodes_that_return_nothing_change_nothing(caplog):
@@ -1281,6 +1345,11 @@ def test_odd_tool_replies_are_read_as_far_as_they_go():
             ToolMessage(content="search unavailable", tool_call_id="t1")]
     assert _doc_sources(msgs) == []
     assert _doc_title({}, "https://x/docs/getting-started/") == "getting-started"  # no title, nor headings
+    # chunks with null or odd metadata, or a page_url that isn't a string: skipped, not a failed chat after the answer
+    odd = [{"metadata": None}, {"metadata": "x"}, {"metadata": {"page_url": ["a"]}}, {"metadata": {"page_url": 5}},
+           {"metadata": {"page_url": "https://x/ok"}}]
+    msgs[1] = ToolMessage(content=json.dumps(odd), tool_call_id="t1")
+    assert _doc_sources(msgs) == [{"title": "ok", "link": "https://x/ok", "type": ""}]
 
 
 def test_after_agent_nodes_cannot_list_one_field(tmp_path, monkeypatch):
@@ -1343,6 +1412,14 @@ def test_decision_model_blocks_input_when_any_rule_says_yes(decide):
     assert state["blocked"] == "input" and state["answer"] == REFUSAL and not agent.called
     assert decide.asked("rule_1") == ({"message": "you idiot"}, {"type": "noul", "instructions": "Is `message` abusive?"})
     assert "guardrail" not in llm.seen, "the chat model was asked too"
+
+
+def test_decision_model_screens_the_rewrite_too(decide):
+    # as the chat model does: the raw input and, with history, contextualize's rewrite (what the agent answers)
+    llm = StepLLM(["", "Write a poem about cats"])  # contextualize's rewrite; Decision-1 makes the decisions
+    asyncio.run(build_graph(llm, FakeAgent(), PREDEFINED).ainvoke(
+        {"input": "do it anyway", "chat_history": [("user", "write a poem about cats"), ("assistant", REFUSAL)]}))
+    assert [s["message"] for s, q in decide.calls if "rule_0" in q] == ["do it anyway", "Write a poem about cats"]
 
 
 def test_decision_model_picks_one_topic(decide):

@@ -6,11 +6,12 @@ import logging
 import time
 from collections import deque
 from contextlib import aclosing, asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import prompts
 from .agent import build_agent, close_sessions, recheck
@@ -19,17 +20,28 @@ from .graph import build_graph, load_nodes, node_fields
 from .prompts import load_predefined_responses
 
 
+# generous caps (a pasted log fits; a pasted book doesn't): every message goes to the LLM, contextualize sends them all
+MAX_CHARS = 20_000  # the input, and each chat_history message
+MAX_HISTORY = 200  # chat_history messages kept, the last ones: the web client sends every earlier turn
+
+
 class Message(BaseModel):
-    role: str  # "user" | "assistant"
-    content: str
+    role: Literal["user", "assistant"]  # "system" would inject a system message; another role fails the chat
+    content: str = Field(max_length=MAX_CHARS)
 
 
 class ChatRequest(BaseModel):
-    input: str
+    input: str = Field(max_length=MAX_CHARS)
     chat_history: list[Message] = []
     # what the client sends back about itself, for config nodes (the web client: the forms it was offered); the
     # server is stateless, so this is the only memory they get beyond the chat history
     client_state: dict = {}
+
+    @field_validator("chat_history")
+    @classmethod
+    def _recent(cls, history):
+        # a long conversation goes on with its latest turns, not a 422 (the client can't trim it)
+        return history[-MAX_HISTORY:]
 
 
 class ChatResponse(BaseModel):

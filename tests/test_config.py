@@ -142,3 +142,23 @@ def test_decision_model_settings(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_numeric_settings_are_floored_and_ignore_a_trailing_comment(monkeypatch):
+    # 0 s would rebuild the agent nonstop, -1 running chats never let one in, and `KEY=   # note` (read as "# note")
+    # used to fail the import
+    from r_assist import config
+
+    monkeypatch.setenv("MCP_RETRY_SECONDS", "0")
+    monkeypatch.setenv("MAX_RUNNING_CHATS", "-1")
+    monkeypatch.setenv("MAX_WAITING_CHATS", "# note")
+    try:
+        importlib.reload(config)
+        assert (config.MCP_RETRY_SECONDS, config.MAX_RUNNING_CHATS, config.MAX_WAITING_CHATS) == (5, 0, 0)
+        monkeypatch.setenv("MCP_RETRY_SECONDS", "60  # a minute")
+        monkeypatch.setenv("MAX_RUNNING_CHATS", "4")
+        importlib.reload(config)
+        assert (config.MCP_RETRY_SECONDS, config.MAX_RUNNING_CHATS) == (60, 4)
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)

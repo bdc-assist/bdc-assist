@@ -190,3 +190,29 @@ def test_each_config_starts_with_the_decision_model_on(monkeypatch):
         assert len(rules) >= 10 and all("`message`" in r for r in rules), (folder.name, rules)
         if folder.name == "bdc":
             assert "`papers[2]`" in p.PROMPTS["related_filter_decision"].format(n=2)
+
+
+def test_a_predefined_response_needs_flag_r_or_a(tmp_path):
+    # no flag failed every chat matching the topic; flag R matched it but gave no answer and no disclaimer
+    for flag in ("", "\n  flag: R", "\n  flag: x"):
+        (tmp_path / "p.yaml").write_text(f"FISMA:\n  response: canned{flag}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match=r"predefined_responses.yaml \[FISMA\]: flag r"):
+            prompts.load_predefined_responses(tmp_path / "p.yaml")
+    (tmp_path / "p.yaml").write_text("FISMA:\n  response: canned\n  flag: r\n", encoding="utf-8")
+    assert prompts.load_predefined_responses(tmp_path / "p.yaml")["fisma"]["flag"] == "r"
+
+
+def test_a_literal_brace_in_a_filled_prompt_fails_startup(tmp_path):
+    # in input_guardrail_human it failed every chat (a 500), in suggest_followups_human it lost the follow-ups unseen
+    for name in ("project.yaml", "prompts.yaml"):
+        (tmp_path / name).write_text((ROOT / "config" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    good = yaml.safe_load((tmp_path / "prompts.yaml").read_text(encoding="utf-8"))
+    for key, extra in (("input_guardrail_human", 'Answer as JSON, like {"blocked": true}'),
+                       ("suggest_followups_human", "Unbalanced { here"), ("sources_item", "{nope}")):
+        bad = {**good, key: good[key] + "\n" + extra}
+        (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(bad), encoding="utf-8")
+        with pytest.raises(ValueError, match=rf"prompts.yaml \[{key}\]: can't be filled"):
+            _reload(tmp_path)
+    doubled = {**good, "input_guardrail_human": good["input_guardrail_human"] + '\nLike {{"blocked": true}}'}
+    (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(doubled), encoding="utf-8")
+    assert '{"blocked": true}' in _reload(tmp_path).INPUT_GUARDRAIL_HUMAN.format(input="q")
