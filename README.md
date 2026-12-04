@@ -193,7 +193,8 @@ It runs `uvicorn r_assist.api:app` on `$PORT` (default `8000`) as UID `10001`; h
 The config folders ship in the image and `CONFIG_DIR` picks one (default `config/`; the BDC bot:
 `/app/examples/bdc`). To change what a deployment runs:
 
-- **Addresses:** `<SERVER>_URL` and `SIDE_PANEL_URL` env vars replace that server's `url` in `mcp_servers.yaml`.
+- **Addresses:** `<SERVER>_URL` env vars replace that server's `url` in `mcp_servers.yaml`;
+  `SIDE_PANEL_URL` replaces the BDC bot's `side_panel_url` in `project.yaml`.
 - **Server list:** mount your own `mcp_servers.yaml` over the image's copy (it carries each server's tool
   `prompt:` too).
 - **A different assistant** made only of YAML (like `examples/fastapi`): mount its folder and point
