@@ -295,7 +295,7 @@ the client keeps history. `input` and each history message may be up to 20,000 c
 `assistant`; anything else is a `422`. Of a longer history than 200 messages, only the last 200 are used. `sources` is the distinct documents behind the agent's `search_docs` chunks,
 `{"r-doc": [{title, link, type}]}`, deduplicated on link and in relevance order (empty for canned,
 blocked replies), plus any sources an interceptor attaches to tool results (structured content
-`"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug cites, under `"dug"`, and papers
+`"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug's results name, with their dbGaP links, under `"dug"`, and papers
 from artie-mcp, under `"artie"`, when the agent searched them; `related_work`'s are in `related`, and
 `form_offer`'s offered forms in `form_offer`), listed under
 their key and deduplicated on link, plus the predefined responses shown (canned answer or disclaimers)
@@ -305,12 +305,12 @@ markdown list, worded by `sources`/`sources_item` in prompts.yaml (`sources_item
 tool results, one per tool call: `[{tool, args, label, seeds?, nodes: [{id, name, type, category?, description?, attributes?}],
 edges: [{subject, object, predicate?}]}]` (empty unless a server or interceptor attaches them, and
 for blocked replies). A tool result carries one as its structured content `"kg"`; the LLM never sees it.
-A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, `study`, or `term` for a
-search word standing in for a concept); `category` is the source's own, verbatim, where it gives one;
-`attributes` holds other fields worth keeping (BDC: a variable's `related_concepts_count`).
-`label` names the graph in the user's terms ("asthma concept graph"), for a UI to show instead of a tool name.
-`seeds` (optional) lists the ids of the nodes the call asked about, for a view to centre on (BDC: the concept
-of `get_concept_graph` / `get_concept_connections`, the search words of `find_cohort_variables`; none for searches).
+A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, or `study`; `term`
+is a search word standing in for a concept); `category` is the source's own, verbatim, where it gives one;
+`attributes` holds other fields worth keeping (BDC sends none).
+`label` names the graph in the user's terms ("asthma studies"), for a UI to show instead of a tool name.
+`seeds` (optional) lists the ids of the nodes the call asked about, for a view to centre on (BDC: the concepts
+a search's terms resolved to, the concept of `explain_concept`, the variable of `get_variable`).
 `mcp_errors` lists the MCP servers currently unavailable (re-checked every `MCP_RETRY_SECONDS`), `"name: error"` each (e.g.
 `"dug_mcp: HTTPStatusError: Client error '403 Forbidden' ..."`); the agent answers without their tools.
 
@@ -357,9 +357,8 @@ draft), `canned` (predefined reply), `nosources`, `crash` (the stream ends with 
 related_work step and combine with the others: `publications` (3 related papers),
 `cited_publications` (2 papers in `sources.artie`, plus 2 related). Graph
 keywords replay a real Dug result for the tool they're named after, and combine:
-`concept_graph` (congenital heart disease), `concept_graph_2` (asthma and COPD, two calls),
-`concept_connections` (asthma's related concepts), `cohort_variables` (asthma + COPD),
-`search_concepts` (body mass index). Without one, the answer has no graph.
+`find_studies` (asthma), `find_variables` (body mass index), `find_cohort` (asthma + COPD),
+`explain_concept` (asthma's related concepts), `get_variable` (one variable). Without one, the answer has no graph.
 The stub's docstring has the details.
 
 Each graph keyword's output is `tests/fixtures/kg/<keyword>.json` (the `kg` and Dug `sources` the
@@ -375,7 +374,8 @@ uv run pytest                      # graph routes, streaming, prompt template â€
 
 `demo.ipynb` runs every route (regular, follow-up, predefined, disclaimer, blocked) over HTTP
 against the running services; its questions target `examples/bdc`. The same routes as checks, plus
-BDC's own steps (`related_work`, Dug), PASS/FAIL each (exit 1 if any failed; ~10 chats' worth of LLM tokens):
+BDC's own steps (`related_work`, 7 Dug questions, and a check that `dug_mcp`'s `stand_ins` are the
+live server's tools), PASS/FAIL each (exit 1 if any failed; ~25 chats' worth of LLM tokens):
 
 ```bash
 uv run python tests/e2e_routes.py  # API started with CONFIG_DIR=examples/bdc; --api-url for another

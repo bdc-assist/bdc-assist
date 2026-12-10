@@ -1,0 +1,635 @@
+{
+ "args": {
+  "query": "asthma",
+  "limit": 5
+ },
+ "result": {
+  "resolved_concepts": [
+   {
+    "id": "MONDO:0004979",
+    "name": "asthma",
+    "category": "biolink:Disease",
+    "n_variables": 1149,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "name"
+    },
+    "term": "asthma"
+   }
+  ],
+  "program": null,
+  "total": 99,
+  "offset": 0,
+  "studies": [
+   {
+    "id": "dbGaP:phs004733.v1.p1",
+    "name": "Childhood Asthma Management Program (CAMP-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 124,
+    "n_tier1": 124,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004733_AA129.v1.p1",
+      "name": "29  Child has prescribed asthma med",
+      "description": "( aa1 ) - 29 child has prescribed asthma med",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma",
+         "asthma med"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004733_AA131.v1.p1",
+      "name": "31  Skips asthma medicine sometimes",
+      "description": "( aa1 ) - 31 skips asthma medicine sometimes",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma",
+         "asthma med"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004733_AA141C.v1.p1",
+      "name": "41c Better knowledge of asthma",
+      "description": "( aa1 ) - 41c better knowledge of asthma",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004734.v1.p1",
+    "name": "Childhood Asthma Research and Education Network Trial - Prevention of Early Asthma in Kids (CARE-PEAK-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004734.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 97,
+    "n_tier1": 97,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004734_AEX_1010.v1.p1",
+      "name": "Has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianУЂТТs office, urgent care, or emergency department?",
+      "description": "( acute_ex ) - has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianуђттs office, urgent care, or emergency department?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004734_AFT_1000.v1.p1",
+      "name": "During the past month, has the child had any unscheduled physician office, ER, or urgent care visits for asthma symptoms?",
+      "description": "( aft_eval ) - during the past month, has the child had any unscheduled physician office, er, or urgent care visits for asthma symptoms?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004734_AFT_1010.v1.p1",
+      "name": "During the past month, has the child been hospitalized for asthma?",
+      "description": "( aft_eval ) - during the past month, has the child been hospitalized for asthma?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004732.v1.p1",
+    "name": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 29,
+    "n_tier1": 29,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004732_AS107.v1.p1",
+      "name": "7. How many days were you awakened at night by your asthma",
+      "description": "( trim_asui ) - 7. how many days were you awakened at night by your asthma",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004732_AS109.v1.p1",
+      "name": "9. How many days were bothered by side effects of asthma medication",
+      "description": "( trim_asui ) - 9. how many days were bothered by side effects of asthma medication",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004732_AS110.v1.p1",
+      "name": "10. How severe were the side effects of your asthma medication",
+      "description": "( trim_asui ) - 10. how severe were the side effects of your asthma medication",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs001446.v3.p1",
+    "name": "NHLBI TOPMed: Severe Asthma Research Program (SARP)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001446.v3.p1",
+    "programs": [
+     "TOPMed"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 6,
+    "n_tier1": 6,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phv00420856.v1.p1",
+      "name": "N_ICUAsthma",
+      "description": "ever had icu admission because of asthma: medical hx",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "Asthma)",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00420857.v1.p1",
+      "name": "N_VentAsthma",
+      "description": "ever had intubation or assisted ventilation because of asthma: medical hx",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "Asthma)",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00420862.v1.p1",
+      "name": "ervisit",
+      "description": "er or urgent care visits for asthma in last year: screening questionnaire",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs000166.v2.p1",
+    "name": "National Heart, Lung, and Blood Institute SNP Health Association Asthma Resource Project (SHARP)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000166.v2.p1",
+    "programs": [
+     "Parent"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 4,
+    "n_tier1": 4,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phv00070939.v1.p1",
+      "name": "age_onset",
+      "description": "age at first asthma symptoms",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00071046.v1.p1",
+      "name": "case_control_peak",
+      "description": "\"affection status in peak. subjects in the peak protocol were classified as \"\"case\"\" if they had asthma symptoms more than 2 days per week during the 3rd year of the study. therefore, this does not represent \"\"baseline\"\" data. however, peak subjects were not on active study medication during the 3rd year.\"",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00071158.v1.p1",
+      "name": "age_onset",
+      "description": "age at first asthma symptoms. this is the midpoint of the 10-year age of onset categories from the acrn age of onset field.",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "title_matches": [
+   {
+    "id": "dbGaP:phs000166.v2.p1",
+    "name": "National Heart, Lung, and Blood Institute SNP Health Association Asthma Resource Project (SHARP)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000166.v2.p1",
+    "programs": [
+     "Parent"
+    ]
+   },
+   {
+    "id": "dbGaP:phs000422.v1.p1",
+    "name": "NHLBI GO-ESP: Lung Cohorts Exome Sequencing Project (Asthma): Genetic variants affecting susceptibility and severity",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000422.v1.p1",
+    "programs": [
+     "Parent"
+    ]
+   },
+   {
+    "id": "dbGaP:phs000920.v6.p1",
+    "name": "NHLBI TOPMed - NHGRI CCDG: Genes-Environments and Admixture in Latino Asthmatics (GALA II)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000920.v6.p1",
+    "programs": [
+     "TOPMed"
+    ]
+   },
+   {
+    "id": "dbGaP:phs000921.v5.p1",
+    "name": "NHLBI TOPMed: Study of African Americans, Asthma, Genes and Environment (SAGE)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000921.v5.p1",
+    "programs": [
+     "TOPMed"
+    ]
+   },
+   {
+    "id": "dbGaP:phs000988.v6.p1",
+    "name": "NHLBI TOPMed: The Genetic Epidemiology of Asthma in Costa Rica",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000988.v6.p1",
+    "programs": [
+     "TOPMed"
+    ]
+   },
+   {
+    "id": "dbGaP:phs004732.v1.p1",
+    "name": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ]
+   },
+   {
+    "id": "dbGaP:phs004660.v1.p1",
+    "name": "AsthmaNet Airway Microbiome in Asthma: Relationships to Asthma Phenotype and Inhaled Corticosteroid Treatment (AsthmaNet Microbiome-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004660.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ]
+   },
+   {
+    "id": "dbGaP:phs004585.v1.p1",
+    "name": "AsthmaNet Best African American Response to Asthma Drugs (BARD-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004585.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ]
+   }
+  ],
+  "warnings": []
+ }
+}
