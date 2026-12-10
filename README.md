@@ -202,6 +202,11 @@ The config folders ship in the image and `CONFIG_DIR` picks one (default `config
 
 Python files (`nodes.py`, `interceptors.py`) only ever come from the image, so they are scanned and signed.
 
+A merge whose PR title is `feat:`, `fix:` or breaking (`!`) is also released: tag `vX.Y.Z`, a GitHub Release,
+image tags `X.Y.Z` / `X.Y` on the same digest, and the Helm chart in `chart/` (on the bdc-assist/ci `common`
+chart; `env` / `secretEnv` / `configFiles` carry the settings above) as
+`oci://ghcr.io/bdc-assist/charts/bdc-assist`. Environments live in the private `bdc-assist/deploy` repo.
+
 ```bash
 docker run -p 8010:8000 --env-file .env -e CONFIG_DIR=/app/examples/bdc \
   -e R_DOC_MCP_URL=http://doc-mcp:8001/mcp <image>                                      # BDC bot, new address
