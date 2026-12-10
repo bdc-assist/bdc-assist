@@ -10,3 +10,7 @@ CLAUDE.md
 !/.gitattributes
 !/.dockerignore
 !/.github
+
+# helm dependency build
+chart/charts/
+chart/Chart.lock

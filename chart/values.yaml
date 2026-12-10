@@ -1,0 +1,26 @@
+# bdc-assist's defaults; an environment overrides them in bdc-assist/deploy envs/<env>/<release>.yaml.
+# Contract: bdc-assist/ci charts/common/README.md.
+image:
+  repository: ghcr.io/bdc-assist/bdc-assist
+  digest: ""            # set per environment; the render fails without a sha256 digest
+processes:
+  api:
+    port: 8000
+    health: /health     # lists the MCP servers it runs without (mcp_errors); still 200
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {memory: 1Gi}
+# Per environment (README: Container image; .env.server.example lists the settings):
+# env:
+#   CONFIG_DIR: /app/examples/bdc          # the BDC bot
+#   R_DOC_MCP_URL: http://<bdc-doc-mcp>:8000/mcp   # <SERVER>_URL replaces that server's url in mcp_servers.yaml
+#   SIDE_PANEL_URL: http://<bdc-side-panel>:8000
+#   CORS_ORIGINS: https://<client>
+#   COMPLETION_MODEL_PROVIDER: openai
+#   COMPLETION_MODEL: gpt-4o-mini
+#   OPENAI_BASE_URL: https://<gateway>
+# secretEnv:
+#   - {name: OPENAI_API_KEY, secret: <secret>, key: <key>}
+# configFiles:                            # own server list: replaces the image's copy (YAML only, never .py)
+#   /app/examples/bdc/mcp_servers.yaml: |
+#     ...
