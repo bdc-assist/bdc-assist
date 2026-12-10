@@ -204,6 +204,16 @@ class ScriptedLLM:
         return AIMessage(content=reply)
 
 
+class TitleLLM:
+    """POST /title: the first 5 words of the conversation's first user message."""
+
+    async def ainvoke(self, messages):
+        conversation = messages[-1][1].split("<conversation>")[1]
+        first = re.search(r"User: (.*)", conversation).group(1)
+        return AIMessage(content=" ".join(first.split()[:5]))
+
+
+api.get_llm = lambda fast=False: TitleLLM()
 api.graph = build_graph(ScriptedLLM(), SlowAgent(), TOPICS, nodes=NODES)
 api.extra_fields = node_fields(NODES)  # the real lifespan sets these; the stub skips it
 

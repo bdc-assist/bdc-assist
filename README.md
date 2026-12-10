@@ -114,7 +114,7 @@ r_assist/config.py   env-driven get_llm(), same var names as r-doc-mcp/r-doc-bui
 r_assist/prompts.py  loads config/*.yaml, fills the ${project} placeholders and dynamic pieces
 r_assist/graph.py    the LangGraph workflow
 r_assist/agent.py    deep agent + MCP client (servers listed in config/mcp_servers.yaml)
-r_assist/api.py      FastAPI: POST /chat, POST /chat/stream, GET /health
+r_assist/api.py      FastAPI: POST /chat, POST /chat/stream, POST /title, GET /health
 config/project.yaml              name, short_name, assistant_name — fills the placeholders below
 config/prompts.yaml              all prompt texts but the per-server tool guidance, a ${placeholder} template (editable without touching code)
 config/predefined_responses.yaml topic → {response, flag: r|a, link}
@@ -334,6 +334,11 @@ a search's terms resolved to, the concept of `explain_concept`, the variable of 
   it never ran: the server was over capacity (see below); try again shortly.
 
 `GET /health` returns `{"status": "ok", "mcp_errors"}`, so a UI can warn before the first question.
+
+`POST /title` with `{"chat_history": [{"role": "user|assistant", "content": "..."}]}` (at least one message) returns
+`{"title": "..."}`: at most 60 characters of plain text naming the conversation, from its first question and latest
+messages (about 12,000 characters at most are sent). `503` if the model fails. It takes no chat slot (`MAX_RUNNING_CHATS`) and
+runs the model with reasoning off; the prompt is `title_human` in `prompts.yaml` (a built-in default if absent).
 
 **Over capacity.** With `MAX_RUNNING_CHATS` set (`.env`; 0 = no cap), at most that many chats run at
 once and up to `MAX_WAITING_CHATS` more wait in line, first come first served. A waiting `/chat/stream`

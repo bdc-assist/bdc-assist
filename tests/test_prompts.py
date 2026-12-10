@@ -229,3 +229,9 @@ def test_a_literal_brace_in_a_filled_prompt_fails_startup(tmp_path):
     doubled = {**good, "input_guardrail_human": good["input_guardrail_human"] + '\nLike {{"blocked": true}}'}
     (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(doubled), encoding="utf-8")
     assert '{"blocked": true}' in _reload(tmp_path).INPUT_GUARDRAIL_HUMAN.format(input="q")
+
+
+def test_title_prompt_has_a_builtin_default():
+    # a prompts.yaml from before POST /title has no title_human: the default stands in, and fills its slot
+    assert "{conversation}" in prompts.TITLE_HUMAN
+    assert "X" in prompts.TITLE_HUMAN.format(conversation="X")
