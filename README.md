@@ -114,7 +114,7 @@ r_assist/config.py   env-driven get_llm(), same var names as r-doc-mcp/r-doc-bui
 r_assist/prompts.py  loads config/*.yaml, fills the ${project} placeholders and dynamic pieces
 r_assist/graph.py    the LangGraph workflow
 r_assist/agent.py    deep agent + MCP client (servers listed in config/mcp_servers.yaml)
-r_assist/api.py      FastAPI: POST /chat, POST /chat/stream, GET /health
+r_assist/api.py      FastAPI: POST /chat, POST /chat/stream, POST /title, GET /health
 config/project.yaml              name, short_name, assistant_name — fills the placeholders below
 config/prompts.yaml              all prompt texts but the per-server tool guidance, a ${placeholder} template (editable without touching code)
 config/predefined_responses.yaml topic → {response, flag: r|a, link}
@@ -295,7 +295,7 @@ the client keeps history. `input` and each history message may be up to 20,000 c
 `assistant`; anything else is a `422`. Of a longer history than 200 messages, only the last 200 are used. `sources` is the distinct documents behind the agent's `search_docs` chunks,
 `{"r-doc": [{title, link, type}]}`, deduplicated on link and in relevance order (empty for canned,
 blocked replies), plus any sources an interceptor attaches to tool results (structured content
-`"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug cites, under `"dug"`, and papers
+`"sources"`, `{key: [{title, link, type}]}`; BDC: the studies Dug's results name, with their dbGaP links, under `"dug"`, and papers
 from artie-mcp, under `"artie"`, when the agent searched them; `related_work`'s are in `related`, and
 `form_offer`'s offered forms in `form_offer`), listed under
 their key and deduplicated on link, plus the predefined responses shown (canned answer or disclaimers)
@@ -305,12 +305,12 @@ markdown list, worded by `sources`/`sources_item` in prompts.yaml (`sources_item
 tool results, one per tool call: `[{tool, args, label, seeds?, nodes: [{id, name, type, category?, description?, attributes?}],
 edges: [{subject, object, predicate?}]}]` (empty unless a server or interceptor attaches them, and
 for blocked replies). A tool result carries one as its structured content `"kg"`; the LLM never sees it.
-A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, `study`, or `term` for a
-search word standing in for a concept); `category` is the source's own, verbatim, where it gives one;
-`attributes` holds other fields worth keeping (BDC: a variable's `related_concepts_count`).
-`label` names the graph in the user's terms ("asthma concept graph"), for a UI to show instead of a tool name.
-`seeds` (optional) lists the ids of the nodes the call asked about, for a view to centre on (BDC: the concept
-of `get_concept_graph` / `get_concept_connections`, the search words of `find_cohort_variables`; none for searches).
+A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, or `study`; `term`
+is a search word standing in for a concept); `category` is the source's own, verbatim, where it gives one;
+`attributes` holds other fields worth keeping (BDC sends none).
+`label` names the graph in the user's terms ("asthma studies"), for a UI to show instead of a tool name.
+`seeds` (optional) lists the ids of the nodes the call asked about, for a view to centre on (BDC: the concepts
+a search's terms resolved to, the concept of `explain_concept`, the variable of `get_variable`).
 `mcp_errors` lists the MCP servers currently unavailable (re-checked every `MCP_RETRY_SECONDS`), `"name: error"` each (e.g.
 `"dug_mcp: HTTPStatusError: Client error '403 Forbidden' ..."`); the agent answers without their tools.
 
@@ -335,6 +335,11 @@ of `get_concept_graph` / `get_concept_connections`, the search words of `find_co
 
 `GET /health` returns `{"status": "ok", "mcp_errors"}`, so a UI can warn before the first question.
 
+`POST /title` with `{"chat_history": [{"role": "user|assistant", "content": "..."}]}` (at least one message) returns
+`{"title": "..."}`: at most 60 characters of plain text naming the conversation, from its first question and latest
+messages (about 12,000 characters at most are sent). `503` if the model fails. It takes no chat slot (`MAX_RUNNING_CHATS`) and
+runs the model with reasoning off; the prompt is `title_human` in `prompts.yaml` (a built-in default if absent).
+
 **Over capacity.** With `MAX_RUNNING_CHATS` set (`.env`; 0 = no cap), at most that many chats run at
 once and up to `MAX_WAITING_CHATS` more wait in line, first come first served. A waiting `/chat/stream`
 gets `{"type": "status", "text": "Busy: you're number 3 in line, about 4 s"}` events as it moves up (the
@@ -357,9 +362,8 @@ draft), `canned` (predefined reply), `nosources`, `crash` (the stream ends with 
 related_work step and combine with the others: `publications` (3 related papers),
 `cited_publications` (2 papers in `sources.artie`, plus 2 related). Graph
 keywords replay a real Dug result for the tool they're named after, and combine:
-`concept_graph` (congenital heart disease), `concept_graph_2` (asthma and COPD, two calls),
-`concept_connections` (asthma's related concepts), `cohort_variables` (asthma + COPD),
-`search_concepts` (body mass index). Without one, the answer has no graph.
+`find_studies` (asthma), `find_variables` (body mass index), `find_cohort` (asthma + COPD),
+`explain_concept` (asthma's related concepts), `get_variable` (one variable). Without one, the answer has no graph.
 The stub's docstring has the details.
 
 Each graph keyword's output is `tests/fixtures/kg/<keyword>.json` (the `kg` and Dug `sources` the
@@ -375,7 +379,8 @@ uv run pytest                      # graph routes, streaming, prompt template �
 
 `demo.ipynb` runs every route (regular, follow-up, predefined, disclaimer, blocked) over HTTP
 against the running services; its questions target `examples/bdc`. The same routes as checks, plus
-BDC's own steps (`related_work`, Dug), PASS/FAIL each (exit 1 if any failed; ~10 chats' worth of LLM tokens):
+BDC's own steps (`related_work`, 7 Dug questions, and a check that `dug_mcp`'s `stand_ins` are the
+live server's tools), PASS/FAIL each (exit 1 if any failed; ~25 chats' worth of LLM tokens):
 
 ```bash
 uv run python tests/e2e_routes.py  # API started with CONFIG_DIR=examples/bdc; --api-url for another

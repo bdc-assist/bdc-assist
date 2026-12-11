@@ -70,6 +70,11 @@ INPUT_GUARDRAIL_HUMAN = PROMPTS["input_guardrail_human"]
 CONTEXTUALIZE_SYSTEM = PROMPTS["contextualize_system"]
 OUTPUT_GUARDRAIL_HUMAN = PROMPTS["output_guardrail_human"]
 SUGGEST_FOLLOWUPS_HUMAN = PROMPTS["suggest_followups_human"]
+# optional: a prompts.yaml from before POST /title has no title_human, so this stands in
+TITLE_HUMAN = PROMPTS.get("title_human") or (
+    "Write a short title for the conversation below: what it is about, 3 to 8 words, in the language of the "
+    "conversation. Reply with ONLY the title: no quotes, no trailing period, no explanation.\n\n"
+    "<conversation>\n{conversation}\n</conversation>")
 REFUSAL = PROMPTS["refusal"]
 REJECT = PROMPTS["reject"]
 SOURCES = PROMPTS["sources"]  # {items}
@@ -89,7 +94,7 @@ def check_slots(key, *slots):
 
 
 for _key, _slots in {"input_guardrail_human": ("input",), "output_guardrail_human": ("input", "answer"),
-                     "suggest_followups_human": ("input", "answer"), "topic_classifier_system": ("topics",),
+                     "suggest_followups_human": ("input", "answer"), "title_human": ("conversation",), "topic_classifier_system": ("topics",),
                      "agent_system": ("date", "tools"), "sources": ("items",),
                      "sources_item": ("title", "link", "type"), "sources_item_no_link": ("title", "link", "type")}.items():
     check_slots(_key, *_slots)

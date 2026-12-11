@@ -1,0 +1,60 @@
+{
+ "args": {
+  "variable_id": "phv00000479"
+ },
+ "result": {
+  "id": "dbGaP:phv00000479.v1.p1",
+  "dug_id": "phv00000479.v1.p1",
+  "name": "MF4",
+  "description": "relative weight, exam 1",
+  "data_type": "string",
+  "programs": [
+   "Parent"
+  ],
+  "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/variable.cgi?study_id=phs000007.v35.p1&phv=00000479",
+  "studies": [
+   {
+    "id": "dbGaP:phs000007.v35.p1",
+    "name": "Framingham Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000007.v35.p1"
+   }
+  ],
+  "n_datasets": 0,
+  "relevance_score": 0.899,
+  "evidence_paths": [
+   {
+    "via": "mentions",
+    "concept": {
+     "id": "UMLS:C4284036",
+     "name": "Exam"
+    },
+    "matched_spans": [
+     "exam"
+    ],
+    "span_fields": [
+     "description"
+    ],
+    "lexical_support": "exact",
+    "confidence_tier": 1,
+    "score": 0.899
+   },
+   {
+    "via": "mentions",
+    "concept": {
+     "id": "UMLS:C4321457",
+     "name": "Examination"
+    },
+    "matched_spans": [
+     "exam"
+    ],
+    "span_fields": [
+     "description"
+    ],
+    "lexical_support": "none",
+    "confidence_tier": 2,
+    "score": 0.398
+   }
+  ],
+  "is_cde": false
+ }
+}

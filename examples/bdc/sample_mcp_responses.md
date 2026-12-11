@@ -2,7 +2,7 @@
 
 What the BDC bot's two MCP servers return to the agent, captured 2026-10-04 by calling them directly
 (MCP `tools/call`, no r-assist in between); the keyword search and the unreachable-server errors were
-recaptured 2026-10-07. These are the raw tool results the agent reads before it writes an answer; the
+recaptured 2026-10-07, and dug_mcp's on 2026-12-10 from its new server (dug-kg). These are the raw tool results the agent reads before it writes an answer; the
 API responses built from them are in [sample_responses.md](sample_responses.md).
 
 Shortened to stay readable: lists keep a few of their items and a `// … N more` comment, and long text
@@ -15,18 +15,14 @@ Both are listed in [mcp_servers.yaml](mcp_servers.yaml); the agent gets every to
 | Server | Tool | Arguments (* required) |
 |---|---|---|
 | `r_doc_mcp` (r-doc-mcp, the BDC docs) | `search_docs` | `query*`, `k`, `mode`, `doc_type`, `date_from`, `date_to` |
-| `dug_mcp` (the Dug knowledge graph) | `search_concepts` | `search_term*`, `node_type`, `find_variables`, `limit` |
-| | `get_concept_graph` | `concept_id*`, `expand_depth`, `limit` |
-| | `get_concept_connections` | `concept_id*`, `node_type_filter`, `limit` |
-| | `expand_concept` | `concept_id*`, `max_hops`, `relationship_types`, `limit` |
-| | `find_concept_paths` | `source_id*`, `target_id*`, `max_path_length`, `limit` |
-| | `search_variables_by_name` | `search_term*`, `limit` |
-| | `find_highly_connected_variables` | `min_connections`, `limit` |
-| | `find_variables` | `phv_ids`, `keyword`, `semantic`, `limit` |
-| | `find_cohort_variables` | `concepts*`, `require_all`, `variables_per_concept`, `limit` |
-| | `list_graph_schema` | `show_counts` |
-| | `trapi_query` | `qgraph*`, `limit` |
-| | `cypher_query` | `query*`, `limit` |
+| `dug_mcp` (the Dug knowledge graph) | `find_studies` | `concepts`, `query`, `program`, `max_tier`, `limit`, `offset`, `compact` |
+| | `find_variables` | `concepts`, `query`, `program`, `max_tier`, `limit`, `offset`, `group_repeats`, `compact` |
+| | `find_cohort` | `groups*`, `program`, `max_tier`, `limit`, `compact` |
+| | `search_concepts` | `query*`, `limit` |
+| | `explain_concept` | `concept_id*`, `per_predicate`, `predicates` |
+| | `get_study` | `study_id*`, `max_datasets`, `compact` |
+| | `get_variable` | `variable_id*`, `compact` |
+| | `list_programs` | |
 
 ## The envelope
 
@@ -125,84 +121,116 @@ and fellows are searched only when `doc_type` names them; dated chunks carry the
 
 ## dug_mcp: the knowledge graph
 
-Each Dug tool returns its own JSON shape in a single block. The two below are the calls the agent made
-for "studies on heart attack" on 2026-10-04; example 11 in [sample_responses.md](sample_responses.md),
-captured later, made the same two calls (its `search_concepts` added `node_type` and `limit`).
+Each Dug tool returns its own JSON shape in a single block; every tool's description lists its
+fields. Every search result has `resolved_concepts` (what each term became) and `warnings` (a term
+swapped for a near match, or why a result is empty). Ids carry a `dbGaP:` prefix, and some variable
+ids are %-escaped (`dbGaP:phs003461_rc-rg4%3Ahcn_asthmayn_48month.v1.p1`).
 
-### search_concepts
+### find_studies
 
-`{"search_term": "heart attack", "find_variables": true}`: the term is expanded to synonyms, then
-the study variables linked to any of them are returned (26,778 characters).
+`{"query": "asthma", "limit": 5}`: the studies whose own description is about the concept first,
+then by number of linked variables, plus the studies whose name or description contains the
+query (19,206 characters).
 
 ```jsonc
 {
-  "search_term": "heart attack",
-  "enrichment": {                     // the synonyms the term expanded to
-    "curies": ["MONDO:0005068", "UMLS:C4699470" /* … 14 more */],
-    "labels": ["myocardial infarction", "Heart attack (myocardial infarction)" /* … */]
-                                      // the agent picks a MONDO ID from here for get_concept_graph
-  },
-  "total_results": 20,                // variables, capped by limit (default 20)
-  "variables": [
+  "resolved_concepts": [{"id": "MONDO:0004979", "name": "asthma", "category": "biolink:Disease",
+                         "n_variables": 1149, "hub": false,  // hub: too generic to search on
+                         "match": {"method": "local_exact", "field": "name"}, "term": "asthma"}],
+  "program": null,
+  "total": 99,                        // studies matched; page with offset
+  "offset": 0,
+  "studies": [
     {
-      "variable_id": "phv00021036.v6.p12",
-      "variable_name": "G3A184",
-      "variable_description": "have you ever been told by a doctor you had a heart attack or myocardial infarction?",
-      "matched_concepts": [           // which synonyms this variable is linked to, and how
-        {"concept_id": "MONDO:0005068", "concept_name": "myocardial infarction",
-         "concept_type": "biolink:NamedThing",   // always the generic type, never e.g. Disease
-         "predicate": "biolink:related_to"}
-        // … 4 more
+      "id": "dbGaP:phs004733.v1.p1",
+      "name": "Childhood Asthma Management Program (CAMP-BioLINCC)",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+      "programs": ["BioLINCC"],
+      "has_description": true,
+      "about_concept": true,          // its own description mentions asthma
+      "n_variables": 124,             // its variables linked to the concept (not the study's size)
+      "n_tier1": 124,
+      "study_evidence": [{"via": "study_mentions", "concept": {"id": "MONDO:0004979", "name": "asthma"},
+                          "matched_spans": ["Asthma", "asthma"], "span_fields": ["description"],
+                          "lexical_support": "exact", "confidence_tier": 1, "score": 0.898}],
+      "top_variables": [              // up to 3, one per distinct question
+        {"id": "dbGaP:phs004733_AA129.v1.p1", "name": "29  Child has prescribed asthma med",
+         "description": "( aa1 ) - 29 child has prescribed asthma med", "relevance_score": 0.899,
+         "evidence_paths": [{"via": "mentions", "concept": {"id": "MONDO:0004979", "name": "asthma"},
+                             "matched_spans": ["asthma", "asthma med"], /* … */ "confidence_tier": 1}]}
+        // … 2 more
       ]
     }
-    // … 19 more variables
-  ]
+    // … 4 more studies
+  ],
+  "title_matches": [                  // names or descriptions containing "asthma", concepts aside
+    {"id": "dbGaP:phs000166.v2.p1",
+     "name": "National Heart, Lung, and Blood Institute SNP Health Association Asthma Resource Project (SHARP)",
+     "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000166.v2.p1",
+     "programs": ["Parent"]}
+    // … 7 more
+  ],
+  "warnings": []
 }
 ```
 
-### get_concept_graph
+### explain_concept
 
-`{"concept_id": "MONDO:0005068", "expand_depth": 2, "limit": 50}`: the variables linked to the
-concept, each with its study (17,215 characters).
+`{"concept_id": "MONDO:0004979", "per_predicate": 3}`: asthma's neighbours in ROBOKOP, grouped by
+predicate and direction (20,881 characters).
 
 ```jsonc
 {
-  "concept_id": "MONDO:0005068",
-  "expand_depth": 2,
-  "total_results": 50,                // = limit: more variables exist (at least 145, in 15+ studies)
-  "graph": [                          // one row per variable
+  "concept": {"id": "MONDO:0004979", "name": "asthma", "category": "biolink:Disease", "n_variables": 1149, "hub": false},
+  "relationships": [                  // 17 here; edges that do NOT hold ("negated": true) come first
     {
-      "concept": "myocardial infarction",
-      "concept_id": "MONDO:0005068",
-      "concept_type": "biolink.NamedThing",      // "." here, ":" in search_concepts
-      "variable_name": "g3a184",
-      "variable_id": "phv00273870.v1.p15",
-      "study_name": "Framingham Cohort",
-      "study_id": "phs000007.v34.p15",          // includes the version: v34 and v31 are separate studies here
-      "related_concepts_count": 14    // the variable's other neighbours, its study included
+      "predicate": "biolink:causes",
+      "direction": "incoming",        // neighbour -> asthma
+      "total": 45,                    // all such edges; per_predicate of them are listed
+      "edges": [
+        {"subject": "CHEBI:100241", "object": "MONDO:0004979",
+         "neighbor": {"id": "CHEBI:100241", "name": "Ciprofloxacin", "category": "biolink:SmallMolecule",
+                      "n_variables": 0},   // > 0: usable in find_variables / find_studies
+         "primary_knowledge_source": "infores:sider", "aggregator_knowledge_source": ["infores:hetionet"],
+         "knowledge_level": "not_provided", "agent_type": "not_provided"}
+        // … 2 more
+      ]
     }
-    // … 49 more rows (9 studies)
-  ]
+    // … 16 more
+  ],
+  "warnings": []
 }
 ```
 
 ### What r-assist adds: the kg
 
-For `dug_mcp` calls, `interceptors.py` (named in mcp_servers.yaml) turns rows like these into a
-trimmed graph and adds it to the result as `structuredContent`. The text the agent reads is unchanged.
+For `dug_mcp` calls, `interceptors.py` (named in mcp_servers.yaml) turns results like these into a
+trimmed graph and adds it to the result as `structuredContent`, with the studies the result names as
+sources. The text the agent reads is unchanged. Ids lose their `dbGaP:` prefix and %-escapes. A study
+is linked only through its variables, so a study's own description (`study_evidence`) and title
+matches aren't drawn; `search_concepts`, `get_study` and `list_programs` get no graph.
 
 ```jsonc
-// the get_concept_graph result above, after the interceptor
+// the find_studies result above, after the interceptor
 {
-  "content": [{"type": "text", "text": "{\"concept_id\": \"MONDO:0005068\", …}"}],  // unchanged
+  "content": [{"type": "text", "text": "{\"resolved_concepts\": …}"}],  // unchanged
   "isError": false,
   "structuredContent": {
     "kg": {
-      "tool": "get_concept_graph",
-      "args": {"concept_id": "MONDO:0005068", "expand_depth": 2, "limit": 50},
-      "nodes": [{"id": "MONDO:0005068", "name": "myocardial infarction", "category": "NamedThing"} /* … 59 more */],
-      "edges": [{"subject": "phv00273870.v1.p15", "object": "MONDO:0005068"} /* … 99 more */]
-    }
+      "tool": "find_studies",
+      "args": {"query": "asthma", "limit": 5},
+      "label": "asthma studies",
+      "seeds": ["MONDO:0004979"],     // the concepts its terms resolved to
+      "nodes": [{"id": "phs004733_AA129.v1.p1", "name": "29  Child has prescribed asthma med", "type": "variable",
+                 "description": "( aa1 ) - 29 child has prescribed asthma med"},
+                {"id": "phs004733.v1.p1", "name": "Childhood Asthma Management Program (CAMP-BioLINCC)", "type": "study"},
+                {"id": "MONDO:0004979", "name": "asthma", "type": "concept", "category": "biolink:Disease"} /* … 18 more */],
+      "edges": [{"subject": "phs004733_AA129.v1.p1", "object": "phs004733.v1.p1"},
+                {"subject": "phs004733_AA129.v1.p1", "object": "MONDO:0004979"} /* … 28 more */]
+    },
+    "sources": {"dug": [{"title": "Childhood Asthma Management Program (CAMP-BioLINCC)",
+                         "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+                         "type": "dbgap-study"} /* … 10 more: the studies, then the title matches */]}
   }
 }
 ```
@@ -216,11 +244,10 @@ Three kinds, and r-assist logs each with the tool name and arguments. The first 
 server that answered:
 
 ```jsonc
-// soft failure: a normal result whose JSON holds "error" (dug_mcp catches its own exceptions)
-// cypher_query {"query": "MATCH (c {id: \"MONDO:0005068\"})-[]-(v:`biolink.StudyVariable`) RETURN count(DISTINCT v) AS variables"}
+// soft failure: a normal result whose JSON holds "error". get_study {"study_id": "phs999999"}
 {
-  "content": [{"type": "text", "text": "{\n  \"error\": \"Error executing tool 'cypher_query': 'QueryResult' object has no attribute 'execution_time'\"\n}"}],
-  "isError": false                    // a dug-mcp bug: cypher_query fails whenever its query returns rows
+  "content": [{"type": "text", "text": "{\n  \"error\": \"study phs999999 not found\"\n}"}],
+  "isError": false                    // a missing argument is a hard failure instead (isError true)
 }
 ```
 

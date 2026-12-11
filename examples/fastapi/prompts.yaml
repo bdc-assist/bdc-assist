@@ -107,6 +107,16 @@ suggest_followups_human: |
   {answer}
   </answer>
 
+# POST /title: a short title for a conversation (optional: without it, a built-in default is used).
+title_human: |
+  Write a short title for the conversation below: what it is about, in 3 to 8 words, in the language of the conversation.
+  Examples: "Login loop: who to contact", "TOPMed access after dbGaP approval".
+  Reply with ONLY the title: no quotes, no trailing period, no explanation.
+
+  <conversation>
+  {conversation}
+  </conversation>
+
 # Final check: is the agent's answer helpful and on-topic? ("No" → reject above.)
 output_guardrail_human: |
   You are an assistant, called "${assistant_name}", for question-answering tasks related to ${name}.

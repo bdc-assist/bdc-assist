@@ -676,7 +676,7 @@ def test_mcp_server_url_from_env(monkeypatch):
     monkeypatch.setenv("R_DOC_MCP_URL", "http://doc-mcp:8001/mcp")
     servers = load_mcp_servers(Path("examples/bdc"))
     assert servers["r_doc_mcp"]["url"] == "http://doc-mcp:8001/mcp"
-    assert servers["dug_mcp"]["url"] == "https://dug-mcp.apps.renci.org/sse", "no env var: the yaml's url"
+    assert servers["dug_mcp"]["url"] == "https://dug-mcp-bdc-all.apps.renci.org/mcp", "no env var: the yaml's url"
 
 
 def test_unreachable_mcp_server_is_skipped(monkeypatch, caplog):

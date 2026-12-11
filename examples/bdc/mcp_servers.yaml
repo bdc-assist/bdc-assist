@@ -18,36 +18,48 @@ r_doc_mcp:
       nothing returns), then pick the newest date among the results; for upcoming/future
       events set date_from to today and leave date_to unset.
 
-# Dug knowledge-graph tools (github.com/bdc-assist/dug-mcp)
+# Dug knowledge-graph tools (dug-kg: the studies, variables and concepts of every BDC program)
 dug_mcp:
-  transport: sse
-  url: https://dug-mcp.apps.renci.org/sse
+  transport: streamable_http
+  url: https://dug-mcp-bdc-all.apps.renci.org/mcp
   interceptors: [dug_kg]  # functions in interceptors.py, run on this server's tool calls only
-  # the tools its prompt names: while dug is down (e.g. off the RENCI VPN) each answers with an
+  # every tool it has: while dug is down (e.g. off the RENCI VPN) each answers with an
   # error, so a study/variable question gets "service unavailable" instead of doc-search guesses
-  stand_ins: [search_concepts, find_cohort_variables, get_concept_graph, get_concept_connections,
-              find_variables, search_variables_by_name]
+  stand_ins: [find_studies, find_variables, find_cohort, search_concepts, explain_concept,
+              get_study, get_variable, list_programs]
   prompt: |
-    - The knowledge-graph tools (search_concepts, find_variables, find_cohort_variables,
-      get_concept_graph, search_variables_by_name, and the rest) search the BDC data catalog:
-      studies (phs IDs), study variables (phv IDs), biomedical concepts, and PIC-SURE paths.
-      Use them for which studies or variables cover a disease, phenotype, measurement, or
-      cohort. They expand synonyms for you ("heart attack" also finds "myocardial infarction").
-      - Studies on one concept (e.g. "list studies on heart attack"): search_concepts with
-        search_term="heart attack", find_variables=true and limit=10. Its _sources lists every
-        study linked to the concept (title, and the phs ID in the link): list them all. Its
-        variables don't say which study they belong to; don't look that up. Keep limit at 10:
-        larger results arrive truncated and lose _sources.
-      - Studies covering several terms at once (a cohort, e.g. asthma AND obesity):
-        find_cohort_variables with concepts=["asthma", "obesity"]; feasible_studies lists
-        studies that have variables for every term.
-      - There is no study-by-name search: a study appears only when one of its variables is
-        linked to the concept, so say so if a user asks for a study by title.
-      Answer with the study and variable names and IDs the tools returned. Omit any field a
+    - The data-catalog tools (find_studies, find_variables, find_cohort, search_concepts,
+      explain_concept, get_study, get_variable, list_programs) search the BDC data catalog:
+      programs (TOPMed, RECOVER, BioLINCC, ...), studies (phs IDs), study variables (phv IDs),
+      and biomedical concepts. Use them for which studies or variables cover a disease,
+      phenotype, measurement, drug, or cohort, and for a study or variable by name or ID.
+      They resolve synonyms for you ("heart attack" also finds "myocardial infarction").
+      Read each result's warnings first: they say when a term was swapped for a near match,
+      or why a result is empty.
+      - Studies on a topic (e.g. "list studies on heart attack"): find_studies with
+        query="heart attack". List every study it returns, with its name and link; total says
+        how many matched in all, so say how many more there are, and page with offset if asked.
+      - A study by name or acronym (e.g. "Framingham", "CAMP"): find_studies with the name as
+        query; its title_matches are the studies whose name or description contains it. Study
+        names are often internal codes (RC_Pediatrics_GRU). For one study's description, size,
+        and datasets: get_study with its ID.
+      - Variables on a topic: find_variables with concepts=["body mass index"], or query= for
+        free text (that also finds variables with no concept links). A variable's description
+        says what it measures; repeats means the same question was asked at several visits.
+        get_variable gives one variable by its ID.
+      - Studies covering several things at once (a cohort, e.g. asthma AND obesity):
+        find_cohort with groups=[["asthma"], ["obesity", "BMI"]], each group's terms being
+        alternatives; its studies have variables for every group, partial_studies miss one.
+      - A program's studies: list_programs, then find_studies with program= (e.g. "RECOVER").
+      - Which concept a term means: search_concepts. How a concept relates to others
+        (treatments, causes, phenotypes): explain_concept with its concept ID.
+      Keep the default limits: larger results are very long. Prefer confidence_tier 1 matches;
+      a tier 2 match is weaker, so check it against the variable's description.
+      Answer with the study and variable names, IDs, and links the tools returned. Omit any field a
       tool did not return: for example, do not add a Description line for a variable that
       has no description, and never write placeholders such as "not provided".
       If a search returns no studies or variables, retry with other wording before saying
-      none were found. If a knowledge-graph tool returns an error, say that the study and variable
+      none were found. If a data-catalog tool returns an error, say that the study and variable
       search service is currently unavailable and suggest trying again later. Do not list
       studies or variables from search_docs instead (studies the documentation mentions are
       not catalog results), and do not guess.

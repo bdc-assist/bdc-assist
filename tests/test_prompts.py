@@ -75,6 +75,19 @@ def test_agent_prompt_has_failure_rules():
     assert "counts as helpful" in prompts.OUTPUT_GUARDRAIL_HUMAN
 
 
+def test_the_dug_prompt_names_exactly_its_tools():
+    """dug_mcp's stand_ins are its tools (tests/e2e_routes.py checks them against the live server). Its prompt
+    routes to each by name, and names no tool beyond them and the other servers': a tool renamed in one place
+    and not the other (dug-mcp's 2026-12 redesign dropped get_concept_graph and the rest) fails here."""
+    import re
+    servers = yaml.safe_load((ROOT / "examples" / "bdc" / "mcp_servers.yaml").read_text(encoding="utf-8"))
+    dug = servers["dug_mcp"]
+    assert [t for t in dug["stand_ins"] if not re.search(rf"\b{t}\b", dug["prompt"])] == []
+    named = set(re.findall(r"\b(?:find|get|search|list|explain)_[a-z_]+\b", dug["prompt"]))
+    known = {t for s in servers.values() for t in s.get("stand_ins", [])}
+    assert named - known == set()
+
+
 def test_agent_system_takes_server_prompts_from_mcp_servers_yaml(tmp_path):
     bdc = ROOT / "examples" / "bdc"
     text = _reload(bdc).agent_system()
@@ -216,3 +229,9 @@ def test_a_literal_brace_in_a_filled_prompt_fails_startup(tmp_path):
     doubled = {**good, "input_guardrail_human": good["input_guardrail_human"] + '\nLike {{"blocked": true}}'}
     (tmp_path / "prompts.yaml").write_text(yaml.safe_dump(doubled), encoding="utf-8")
     assert '{"blocked": true}' in _reload(tmp_path).INPUT_GUARDRAIL_HUMAN.format(input="q")
+
+
+def test_title_prompt_has_a_builtin_default():
+    # a prompts.yaml from before POST /title has no title_human: the default stands in, and fills its slot
+    assert "{conversation}" in prompts.TITLE_HUMAN
+    assert "X" in prompts.TITLE_HUMAN.format(conversation="X")

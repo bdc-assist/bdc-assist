@@ -1,0 +1,751 @@
+{
+ "args": {
+  "concepts": [
+   "body mass index"
+  ],
+  "limit": 10
+ },
+ "result": {
+  "resolved_concepts": [
+   {
+    "id": "EFO:0004340",
+    "name": "body mass index",
+    "category": "biolink:PhenotypicFeature",
+    "n_variables": 195,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "name"
+    },
+    "term": "body mass index"
+   },
+   {
+    "id": "UMLS:C1305855",
+    "name": "Body mass index",
+    "category": "biolink:ClinicalAttribute",
+    "n_variables": 195,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "name"
+    },
+    "term": "body mass index"
+   },
+   {
+    "id": "NCIT:C138901",
+    "name": "Body Mass Index Finding",
+    "category": "biolink:PhenotypicFeature",
+    "n_variables": 195,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "synonym"
+    },
+    "term": "body mass index"
+   }
+  ],
+  "program": null,
+  "total": 195,
+  "offset": 0,
+  "variables": [
+   {
+    "id": "dbGaP:phs002348_bmi.v1.p1",
+    "dug_id": "phs002348_bmi.v1.p1",
+    "name": "bmi",
+    "description": "body mass index (bmi)",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs002348.v1.p1",
+      "name": "Multicenter Study of Hydroxyurea (MSH)",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002348.v1.p1"
+     }
+    ],
+    "n_datasets": 0,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs002362_PFT_BMI.v1.p1",
+    "dug_id": "phs002362_PFT_BMI.v1.p1",
+    "name": "PFT_BMI",
+    "description": "body mass index",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs002362.v1.p1",
+      "name": "Cooperative Study of Sickle Cell Disease (CSSCD)",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002362.v1.p1"
+     }
+    ],
+    "n_datasets": 0,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ],
+    "repeats": {
+     "n": 2,
+     "ids": [
+      "dbGaP:phs002362_PFT_BMI.v1.p1",
+      "dbGaP:phs002362_PE_BMI.v1.p1"
+     ]
+    }
+   },
+   {
+    "id": "dbGaP:phs003483_BMI.v1.p1",
+    "dug_id": "phs003483_BMI.v1.p1",
+    "name": "BMI",
+    "description": "derived: body mass index (kg/m^2)",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003483.v1.p1",
+      "name": "Systolic Blood Pressure Intervention Trial (SPRINT-BioLINCC)",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003483.v1.p1"
+     }
+    ],
+    "n_datasets": 0,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI.v1.p1",
+    "dug_id": "phs003594_BMI.v1.p1",
+    "name": "BMI",
+    "description": "( fhs-os ) - body mass index (kg/m2)",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI1.v1.p1",
+    "dug_id": "phs003594_BMI1.v1.p1",
+    "name": "BMI1",
+    "description": "( fhs-gen-iii ) - body mass index (kg/mтв), exam 1",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI10.v1.p1",
+    "dug_id": "phs003594_BMI10.v1.p1",
+    "name": "BMI10",
+    "description": "( fhs-cohort ) - body mass index, exam 10",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI11.v1.p1",
+    "dug_id": "phs003594_BMI11.v1.p1",
+    "name": "BMI11",
+    "description": "( fhs-cohort ) - body mass index, exam 11",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI12.v1.p1",
+    "dug_id": "phs003594_BMI12.v1.p1",
+    "name": "BMI12",
+    "description": "( fhs-cohort ) - body mass index, exam 12",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI13.v1.p1",
+    "dug_id": "phs003594_BMI13.v1.p1",
+    "name": "BMI13",
+    "description": "( fhs-cohort ) - body mass index, exam 13",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003594_BMI14.v1.p1",
+    "dug_id": "phs003594_BMI14.v1.p1",
+    "name": "BMI14",
+    "description": "( fhs-cohort ) - body mass index, exam 14",
+    "data_type": "string",
+    "programs": [
+     "BioLINCC"
+    ],
+    "studies": [
+     {
+      "id": "dbGaP:phs003594.v1.p1",
+      "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1"
+     }
+    ],
+    "n_datasets": 1,
+    "relevance_score": 0.899,
+    "evidence_paths": [
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "EFO:0004340",
+       "name": "body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "UMLS:C1305855",
+       "name": "Body mass index"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     },
+     {
+      "via": "mentions",
+      "concept": {
+       "id": "NCIT:C138901",
+       "name": "Body Mass Index Finding"
+      },
+      "matched_spans": [
+       "body mass index"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.897
+     }
+    ]
+   }
+  ],
+  "warnings": []
+ }
+}

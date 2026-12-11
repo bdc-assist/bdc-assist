@@ -1,7 +1,8 @@
 # Sample API responses (BDC example)
 
 What the API returned for each question in [sample_questions.yaml](sample_questions.yaml), plus two
-more (12 and 13), captured 2026-10-07 against the full BDC stack: `CONFIG_DIR=examples/bdc`, r-doc-mcp
+more (12 and 13), captured 2026-10-07 (11 and 12 again on 2026-12-10, with the new Dug server) against
+the full BDC stack: `CONFIG_DIR=examples/bdc`, r-doc-mcp
 holding the BDC docs, the Dug knowledge-graph server (dug_mcp, reached over the RENCI VPN), query
 embeddings from a local Ollama, and `gpt-6-luna` with `COMPLETION_REASONING_EFFORT=medium`. Answers come
 from an LLM, so the wording, sources and graphs differ from run to run. The raw tool results behind these
@@ -283,49 +284,39 @@ docs: the reply is the FISMA answer followed by the Covid response, and both are
 
 ## 11. Studies on a condition: the Dug knowledge graph
 
-`"studies on heart attack"` (19.0 s). Not in demo.ipynb. As `prompts.yaml` instructs, the agent made
-two Dug calls: `search_concepts` to find the concept ID, then `get_concept_graph` on that ID for the
-studies. Each call gave one graph.
+`"studies on heart attack"` (22.7 s). Not in demo.ipynb. As `prompts.yaml` instructs, the agent made
+two Dug calls: `search_concepts` to find the concept ID (it makes no graph), then `find_studies` on
+that ID for the studies. Only the second call gave a graph.
 
 ```jsonc
 {
-  "answer": "BDC’s data catalog links heart attack (myocardial infarction) variables to these studies:\n\n- **Framingham Cohort** — `phs000007`; example: `g3a184` (`phv00273870.v1.p15`)\n- **Atherosclerosis Risk in Communities (ARIC) Cohort** — `phs000280`; example: `HXOFMI31` (`phv00204832.v2.p2`)\n- …",
+  "answer": "The catalog found **59 studies** related to heart attack (myocardial infarction). Here are the first 10; **49 more** matched:\n\n1. [Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1)\n2. [Multi-Ethnic Study of Atherosclerosis (MESA) Cohort](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000209.v13.p1)\n3. [Systolic Blood Pressure Intervention Trial (SPRINT-BioLINCC)](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003483.v1.p1)\n- …",
   "blocked": false,
   "topics": [],
-  "followups": ["How can I access these heart attack datasets in BDC?" /* … 2 more */],
-  "sources": {},                      // search_docs wasn't called
-  "sources_md": "",
+  "followups": ["Which of these studies specifically include heart attack outcomes?" /* … 2 more */],
+  "sources": {
+    "dug": [                          // the studies find_studies returned, under the key "dug"
+      {"title": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC", "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1", "type": "dbgap-study"},
+      {"title": "Multi-Ethnic Study of Atherosclerosis (MESA) Cohort", "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000209.v13.p1", "type": "dbgap-study"}
+      // … 8 more
+    ]
+  },
+  "sources_md": "**Sources**\n- [Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1) (dbgap-study)\n- …",
   "kg": [
     {
-      "tool": "search_concepts",      // the Dug tool call this graph came from, and its arguments
-      "args": {"search_term": "heart attack", "node_type": "Disease", "find_variables": true, "limit": 20},
-      "nodes": [                      // 26: 20 variables + 6 concepts the term expanded to
-        {"id": "phv00021036.v6.p12", "name": "G3A184", "category": "StudyVariable",
-         "description": "have you ever been told by a doctor you had a heart attack or myocardial infarction?"},
-        {"id": "UMLS:C0235462", "name": "Angina attack", "category": "NamedThing"}
-                                      // concepts are all "NamedThing": dug-mcp reports only the generic type
-        // … 24 more
+      "tool": "find_studies",         // the Dug tool call this graph came from, and its arguments
+      "args": {"concepts": ["MONDO:0005068"], "query": null, "program": null, "max_tier": 2, "limit": 10, "offset": 0, "compact": true},
+                                      // the concept ID picked from search_concepts
+      "nodes": [                      // 23: 15 variables, 7 studies, the concept
+        {"id": "phs003594_A163.v1.p1", "name": "A163", "type": "variable", "description": "( fhs-os ) - myocardial infarction"},
+        {"id": "phs003594.v1.p1", "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC", "type": "study"},
+        {"id": "MONDO:0005068", "name": "myocardial infarction", "type": "concept", "category": "biolink:Disease"}
+        // … 20 more
       ],
-      "edges": [                      // 100, all variable -> concept
-        {"subject": "phv00021036.v6.p12", "object": "UMLS:C0235462", "predicate": "related_to"}
-        // … 99 more
-      ]
-    },
-    {
-      "tool": "get_concept_graph",
-      "args": {"concept_id": "MONDO:0005068", "expand_depth": 2, "limit": 50},
-                                      // the concept ID picked from the first call
-      "nodes": [                      // 60: the concept, 50 variables, 9 studies
-        {"id": "MONDO:0005068", "name": "myocardial infarction", "category": "NamedThing"},
-        {"id": "phv00273870.v1.p15", "name": "g3a184", "category": "StudyVariable"},
-        {"id": "phs000007.v34.p15", "name": "Framingham Cohort", "category": "Study"}
-        // … 57 more
-      ],
-      "edges": [                      // 100: each variable -> the concept, and -> its study
-        {"subject": "phv00273870.v1.p15", "object": "MONDO:0005068"},
-                                      // no predicate: this tool doesn't return the relationship type
-        {"subject": "phv00273870.v1.p15", "object": "phs000007.v34.p15"}
-        // … 98 more
+      "edges": [                      // 30: each variable -> its study, and -> the concept
+        {"subject": "phs003594_A163.v1.p1", "object": "phs003594.v1.p1"},
+        {"subject": "phs003594_A163.v1.p1", "object": "MONDO:0005068"}
+        // … 28 more
       ]
     }
   ],
@@ -333,43 +324,42 @@ studies. Each call gave one graph.
 }
 ```
 
-`limit: 50` caps the rows, so this graph covers only part of the data: the same call with `limit: 120`
-returns 120 variables in 14 studies and still has rows left (much higher limits overflow dug-mcp's
-50,000-character reply cap).
+`limit: 10` makes find_studies return 10 of the 59 matching studies; the answer says so and lists them.
 
 ## 12. Studies covering two conditions: a cohort search
 
-`"are there any studies on asthma and copd"` (16.2 s). Not in demo.ipynb. For several terms at once the
-agent calls `find_cohort_variables`, which splits studies into those with variables for every term
-(`feasible_studies`) and those covering only some (`partial_studies`).
+`"are there any studies on asthma and copd"` (19.7 s). Not in demo.ipynb. For several terms at once the
+agent resolves each condition with `search_concepts` (no graph), then calls `find_cohort` with one group of
+concept IDs per condition: the studies returned have variables for every group.
 
 ```jsonc
 {
-  "answer": "Yes. The catalog found asthma- and COPD-related variables in two Framingham Cohort entries:\n\n- **Framingham Cohort** — `phs000007.v31.p12`: asthma-related `MF254` (`phv00000709.v1.p12`); COPD-related `hi201c` (`phv00056802.v2.p12`).\n- **Framingham Cohort** — `phs000007.v34.p15`: …\n\nThe catalog also returned COPD-only matches for studies including MESA and COPDGene.",
-                                      // the two Framingham releases are separate studies in the catalog
+  "answer": "Yes. The catalog found **two studies with variables for both asthma and COPD**:\n\n- [WRAP-IPF-BioLINCC](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003968.v1.p1) — `phs003968.v1.p1`; includes “Asthma” and “Chronic obstructive pulmonary disease (COPD).”\n- [ROMICAT-II-BioLINCC](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004665.v1.p1) — `phs004665.v1.p1`; includes “Currently symptomatic asthma” and “Chronic lung disease/COPD.”",
   "blocked": false,
   "topics": [],
-  "followups": ["Which BDC studies include both asthma and COPD data?" /* … 2 more */],
-  "sources": {},
-  "sources_md": "",
+  "followups": ["What participant populations and study designs do WRAP-IPF-BioLINCC and ROMICAT-II-BioLINCC include?" /* … 2 more */],
+  "sources": {
+    "dug": [                          // the two studies find_cohort returned
+      {"title": "Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)", "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003968.v1.p1", "type": "dbgap-study"},
+      {"title": "Rule Out Myocardial Ischemia/Infarction by Computer Assisted Tomography (ROMICAT-II-BioLINCC)", "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004665.v1.p1", "type": "dbgap-study"}
+    ]
+  },
+  "sources_md": "**Sources**\n- [Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)](https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003968.v1.p1) (dbgap-study)\n- …",
   "kg": [
     {
-      "tool": "find_cohort_variables",
-      "args": {"concepts": ["asthhma", "COPD"], "require_all": true, "variables_per_concept": 20, "limit": 10},
-                                      // "asthhma" is the model's own spelling (the prompt says "asthma");
-                                      // Dug's matching still found the asthma concepts
-      "nodes": [                      // 27: 18 variables, 7 studies, the 2 search terms
-        {"id": "phv00000709.v1.p12", "name": "MF254", "category": "StudyVariable"},
-        {"id": "phs000007.v31.p12", "name": "Framingham Cohort", "category": "Study"},
-        {"id": "asthhma", "name": "asthhma"}
-                                      // a search term, not a concept ID: this tool reports which term
-                                      // each variable matched; no category
-        // … 24 more
+      "tool": "find_cohort",
+      "args": {"groups": [["MONDO:0004979"], ["MONDO:0005002"]], "program": null, "max_tier": 2, "limit": 20, "compact": true},
+                                      // one group of concept IDs per condition (asthma, COPD)
+      "nodes": [                      // 8: 4 variables, 2 studies, the 2 concepts
+        {"id": "phs003968_ASTHMA.v1.p1", "name": "Asthma", "type": "variable", "description": "asthma"},
+        {"id": "phs003968.v1.p1", "name": "Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)", "type": "study"},
+        {"id": "MONDO:0004979", "name": "asthma", "type": "concept", "category": "biolink:Disease"}
+        // … 5 more
       ],
-      "edges": [                      // 36: each variable -> its study, and -> the term it matched
-        {"subject": "phv00000709.v1.p12", "object": "phs000007.v31.p12"},
-        {"subject": "phv00000709.v1.p12", "object": "asthhma"}
-        // … 34 more
+      "edges": [                      // 8: each variable -> its study, and -> its concept
+        {"subject": "phs003968_ASTHMA.v1.p1", "object": "phs003968.v1.p1"},
+        {"subject": "phs003968_ASTHMA.v1.p1", "object": "MONDO:0004979"}
+        // … 6 more
       ]
     }
   ],
@@ -377,9 +367,7 @@ agent calls `find_cohort_variables`, which splits studies into those with variab
 }
 ```
 
-The graph draws both lists: the 2 Framingham releases that cover both conditions and the 5 studies
-that cover COPD only (MESA, COPDGene, WHI, ECLIPSE and ARIC). The answer lists the first and mentions
-the second.
+The graph draws both studies with one asthma and one COPD variable each.
 
 ## 13. A server is down: the agent says so
 
