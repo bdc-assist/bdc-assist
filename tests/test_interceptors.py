@@ -74,10 +74,47 @@ def test_real_find_studies():
         assert ends(v).count("study") == 1 and "concept" in ends(v), v
     assert not [e for e in kg["edges"] if nodes[e["subject"]]["type"] == "study"]
     assert nodes["MONDO:0004979"] == {"id": "MONDO:0004979", "name": "asthma", "type": "concept",
-                                      "category": "biolink:Disease"}  # category from resolved_concepts
+                                      "category": "biolink:Disease",  # category, counts from resolved_concepts
+                                      "attributes": {"n_variables": 1149, "hub": False}}
     assert "phs000920.v6.p1" not in nodes  # a title match only
     assert kg["label"] == "asthma studies"
     assert kg["seeds"] == ["MONDO:0004979"]
+
+
+def test_nodes_keep_dugs_fields_as_attributes():
+    """Studies: counts, link, programs, about_concept; title_match on a drawn study found by its title too.
+    Variables: relevance_score (and dug_id where Dug gives one); a text match its text_match evidence.
+    Concepts: n_variables, hub. find_cohort's per_group without its sample variables."""
+    result, kg, nodes, of, _ends = real("dug_find_studies_asthma.json")
+    camp = result["studies"][0]
+    assert nodes[plain(camp["id"])]["attributes"] == {k: camp[k] for k in
+                                                     ("link", "programs", "n_variables", "n_tier1", "about_concept")}
+    titled = {plain(t["id"]) for t in result["title_matches"]} & of("study")
+    assert titled == {"phs000166.v2.p1", "phs004732.v1.p1"}
+    assert {s for s in of("study") if nodes[s]["attributes"].get("title_match")} == titled
+    assert all(nodes[v]["attributes"]["relevance_score"] == 0.899 for v in of("variable"))
+
+    result, kg, nodes, of, _ends = real("dug_find_cohort_asthma_copd.json")
+    s = result["studies"][0]
+    assert nodes[plain(s["id"])]["attributes"]["per_group"] == [
+        {k: g[k] for k in ("group", "n_variables", "best_tier")} for g in s["per_group"]]
+
+    saved = fixture("dug_find_variables_text_asthma_inhaler.json")
+    nodes = {n["id"]: n for n in call("find_variables", saved["result"], args=saved["args"])["nodes"]}
+    assert nodes["phs004732_MQ120.v1.p1"]["attributes"] == {
+        "relevance_score": 0.2, "dug_id": "phs004732_MQ120.v1.p1", "text_match": {"score": 0.2, "fts_terms": "asthma inhaler"}}
+
+    _result, _kg, nodes, _of, _ends = real("dug_explain_concept_asthma.json")
+    assert nodes["CHEBI:2549"]["attributes"] == {"n_variables": 109}  # a neighbour
+    assert nodes["MONDO:0004979"]["attributes"] == {"n_variables": 1149, "hub": False}
+
+
+def test_false_and_zero_are_kept():
+    """about_concept: false is the point of the flag (the study isn't about the concept); a count of 0 is a count."""
+    reply = {"studies": [{"id": "s1", "about_concept": False, "n_tier1": 0, "top_variables": [
+        {"id": "v1", "evidence_paths": [{"via": "mentions", "concept": {"id": "c1"}}]}]}]}
+    nodes = {n["id"]: n for n in call("find_studies", reply)["nodes"]}
+    assert nodes["s1"]["attributes"] == {"about_concept": False, "n_tier1": 0}
 
 
 def test_real_find_variables():
