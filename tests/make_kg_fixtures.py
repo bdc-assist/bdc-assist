@@ -23,30 +23,26 @@ _spec = importlib.util.spec_from_file_location("interceptors", Path(__file__).pa
 _interceptors = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_interceptors)
 
-# keyword (the Dug tool, minus get_) -> (tool, Dug fixture). Fixtures hold {args, result} or a list
-# of them; dug_concept_graph_chd.json is a bare result, so its args are given here.
-CHD_ARGS = {"concept_id": "MONDO:0005453", "expand_depth": 2, "limit": 50}
+# keyword (the Dug tool) -> (tool, Dug fixture). Fixtures hold {args, result} or a list of them.
 KEYWORDS = {
-    "concept_graph": ("get_concept_graph", "dug_concept_graph_chd.json"),
-    "concept_graph_2": ("get_concept_graph", "dug_concept_graph_asthma_copd.json"),
-    "concept_connections": ("get_concept_connections", "dug_concept_connections_asthma.json"),
-    "cohort_variables": ("find_cohort_variables", "dug_find_cohort_variables_asthma_copd.json"),
-    "search_concepts": ("search_concepts", "dug_search_concepts_bmi.json"),
+    "find_studies": ("find_studies", "dug_find_studies_asthma.json"),
+    "find_variables": ("find_variables", "dug_find_variables_bmi.json"),
+    "find_cohort": ("find_cohort", "dug_find_cohort_asthma_copd.json"),
+    "explain_concept": ("explain_concept", "dug_explain_concept_asthma.json"),
+    "get_variable": ("get_variable", "dug_get_variable_mf4.json"),
 }
 
 
 def _calls(name: str) -> list[dict]:
-    saved = json.loads((FIXTURES / name).read_text())
-    if isinstance(saved, dict) and "result" not in saved:
-        return [{"args": CHD_ARGS, "result": saved}]
+    saved = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
     return saved if isinstance(saved, list) else [saved]
 
 
 def _attached(tool: str, args: dict, result: dict) -> dict:
-    """The structured content dug_kg attaches to one call: its kg, and the studies Dug cites."""
+    """The structured content dug_kg attaches to one call: its kg, and the studies it names."""
     attached = {"kg": _interceptors.entry(tool, args, result, _interceptors.to_kg(tool, result))}
-    if result.get("_sources"):
-        attached["sources"] = {"dug": result["_sources"]}
+    if studies := _interceptors.cited(tool, result):
+        attached["sources"] = {"dug": studies}
     return attached
 
 

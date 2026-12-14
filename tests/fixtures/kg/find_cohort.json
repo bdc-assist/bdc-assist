@@ -1,0 +1,220 @@
+{
+ "kg": [
+  {
+   "tool": "find_cohort",
+   "args": {
+    "groups": [
+     [
+      "asthma"
+     ],
+     [
+      "COPD"
+     ]
+    ],
+    "limit": 5
+   },
+   "label": "asthma + COPD cohort",
+   "seeds": [
+    "MONDO:0004979",
+    "MONDO:0005002",
+    "MONDO:0011751"
+   ],
+   "nodes": [
+    {
+     "id": "phs004679_intAsthma.v1.p1",
+     "name": "11. Asthma? (do not include exercise-induced)",
+     "type": "variable",
+     "description": "( followuppatientreport ) - 11. asthma? (do not include exercise-induced)"
+    },
+    {
+     "id": "phs004679.v1.p1",
+     "name": "Improved Cardiovascular Risk Reduction to Enhance Rural Primary Care (ICARE-BioLINCC)",
+     "type": "study"
+    },
+    {
+     "id": "MONDO:0004979",
+     "name": "asthma",
+     "type": "concept",
+     "category": "biolink:Disease"
+    },
+    {
+     "id": "phs004679_intAsthma_rev_mr.v1.p1",
+     "name": "9. Asthma? (excluding exercise induced asthma)",
+     "type": "variable",
+     "description": "( baselineconditionsrevised ) - 9. asthma? (excluding exercise induced asthma)"
+    },
+    {
+     "id": "phs004679_intAsthma_rev_pat.v1.p1",
+     "name": "10. Asthma? (excluding exercise induced asthma)",
+     "type": "variable",
+     "description": "( baselineconditionsrevised ) - 10. asthma? (excluding exercise induced asthma)"
+    },
+    {
+     "id": "phs004679_intCOPD.v1.p1",
+     "name": "12. COPD?",
+     "type": "variable",
+     "description": "( followuppatientreport ) - 12. copd?"
+    },
+    {
+     "id": "MONDO:0011751",
+     "name": "COPD, severe early onset",
+     "type": "concept",
+     "category": "biolink:Disease"
+    },
+    {
+     "id": "phs004679_intCOPD_rev_mr.v1.p1",
+     "name": "COPD?",
+     "type": "variable",
+     "description": "( baselineconditionsrevised ) - copd?"
+    },
+    {
+     "id": "phs004679_intCOPD_rev_pat.v1.p1",
+     "name": "11. COPD?",
+     "type": "variable",
+     "description": "( baselineconditionsrevised ) - 11. copd?"
+    },
+    {
+     "id": "phs003968_ASTHMA.v1.p1",
+     "name": "Asthma",
+     "type": "variable",
+     "description": "asthma"
+    },
+    {
+     "id": "phs003968.v1.p1",
+     "name": "Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)",
+     "type": "study"
+    },
+    {
+     "id": "phs003968_COPD.v1.p1",
+     "name": "Chronic obstructive pulmonary disease (COPD)",
+     "type": "variable",
+     "description": "chronic obstructive pulmonary disease (copd)"
+    },
+    {
+     "id": "MONDO:0005002",
+     "name": "chronic obstructive pulmonary disease",
+     "type": "concept",
+     "category": "biolink:Disease"
+    },
+    {
+     "id": "phs004665_exclus9.v1.p1",
+     "name": "Currently symptomatic asthma",
+     "type": "variable",
+     "description": "( screen ) - currently symptomatic asthma"
+    },
+    {
+     "id": "phs004665.v1.p1",
+     "name": "Rule Out Myocardial Ischemia/Infarction by Computer Assisted Tomography (ROMICAT-II-BioLINCC)",
+     "type": "study"
+    },
+    {
+     "id": "phs004665_mdhx_copd.v1.p1",
+     "name": "Chronic lung disease/COPD",
+     "type": "variable",
+     "description": "( main ) - chronic lung disease/copd"
+    }
+   ],
+   "edges": [
+    {
+     "subject": "phs004679_intAsthma.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intAsthma.v1.p1",
+     "object": "MONDO:0004979"
+    },
+    {
+     "subject": "phs004679_intAsthma_rev_mr.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intAsthma_rev_mr.v1.p1",
+     "object": "MONDO:0004979"
+    },
+    {
+     "subject": "phs004679_intAsthma_rev_pat.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intAsthma_rev_pat.v1.p1",
+     "object": "MONDO:0004979"
+    },
+    {
+     "subject": "phs004679_intCOPD.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intCOPD.v1.p1",
+     "object": "MONDO:0011751"
+    },
+    {
+     "subject": "phs004679_intCOPD_rev_mr.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intCOPD_rev_mr.v1.p1",
+     "object": "MONDO:0011751"
+    },
+    {
+     "subject": "phs004679_intCOPD_rev_pat.v1.p1",
+     "object": "phs004679.v1.p1"
+    },
+    {
+     "subject": "phs004679_intCOPD_rev_pat.v1.p1",
+     "object": "MONDO:0011751"
+    },
+    {
+     "subject": "phs003968_ASTHMA.v1.p1",
+     "object": "phs003968.v1.p1"
+    },
+    {
+     "subject": "phs003968_ASTHMA.v1.p1",
+     "object": "MONDO:0004979"
+    },
+    {
+     "subject": "phs003968_COPD.v1.p1",
+     "object": "phs003968.v1.p1"
+    },
+    {
+     "subject": "phs003968_COPD.v1.p1",
+     "object": "MONDO:0005002"
+    },
+    {
+     "subject": "phs004665_exclus9.v1.p1",
+     "object": "phs004665.v1.p1"
+    },
+    {
+     "subject": "phs004665_exclus9.v1.p1",
+     "object": "MONDO:0004979"
+    },
+    {
+     "subject": "phs004665_mdhx_copd.v1.p1",
+     "object": "phs004665.v1.p1"
+    },
+    {
+     "subject": "phs004665_mdhx_copd.v1.p1",
+     "object": "MONDO:0005002"
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "dug": [
+   {
+    "title": "Improved Cardiovascular Risk Reduction to Enhance Rural Primary Care (ICARE-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004679.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003968.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Rule Out Myocardial Ischemia/Infarction by Computer Assisted Tomography (ROMICAT-II-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004665.v1.p1",
+    "type": "dbgap-study"
+   }
+  ]
+ }
+}

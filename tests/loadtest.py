@@ -3,8 +3,8 @@
   search  r-doc-mcp's search_docs over MCP, the way r-assist's agent calls it (one kept session).
           Each search embeds the query on r-doc-mcp's embedding server (its EMBEDDING_URL, e.g. a
           remote Ollama), which is most of the time, then queries Chroma. No LLM: costs nothing.
-  dug     the Dug MCP server (mcp_servers.yaml's dug_mcp): search_concepts with find_variables, the
-          agent's usual first Dug call, for disease terms. A shared RENCI service: keep it light.
+  dug     the Dug MCP server (mcp_servers.yaml's dug_mcp): find_studies, the agent's usual first Dug
+          call, for disease terms. A shared RENCI service: keep it light.
   chat    r-assist's /chat/stream end to end: guardrails, classifier, the agent and its tools,
           follow-ups. Real LLM calls: every request costs tokens.
 
@@ -51,13 +51,13 @@ DUG_TERMS = ["heart attack", "asthma", "obesity", "blood pressure", "sleep apnea
 
 
 async def dug(client, args, question):
-    """Dug's search_concepts with find_variables, the agent's usual first Dug call, over the connection
+    """Dug's find_studies, the agent's usual first Dug call, over the connection
     in mcp_servers.yaml (the interceptor that shapes it for the agent is not run)."""
     async with create_session(load_mcp_servers()["dug_mcp"]) as session:
         await session.initialize()
-        res = await session.call_tool("search_concepts", {"search_term": question, "find_variables": True})
+        res = await session.call_tool("find_studies", {"query": question})
     if res.isError:
-        raise RuntimeError(res.content[0].text[:200] if res.content else "search_concepts failed")
+        raise RuntimeError(res.content[0].text[:200] if res.content else "find_studies failed")
     return None
 
 

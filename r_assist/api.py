@@ -44,6 +44,19 @@ class ChatRequest(BaseModel):
         return history[-MAX_HISTORY:]
 
 
+class TitleRequest(BaseModel):
+    chat_history: list[Message] = Field(min_length=1)
+
+    @field_validator("chat_history")
+    @classmethod
+    def _recent(cls, history):
+        return history[-MAX_HISTORY:]
+
+
+class TitleResponse(BaseModel):
+    title: str
+
+
 class ChatResponse(BaseModel):
     model_config = ConfigDict(extra="allow")  # and the config nodes' fields, see final()
     answer: str
@@ -278,3 +291,50 @@ async def chat(req: ChatRequest) -> ChatResponse:
     finally:
         admission.release(time.monotonic() - start)
     return ChatResponse(**final(state))
+
+
+TITLE_BUDGET = 12_000  # characters of conversation sent for a title: a cost cap, not a model limit
+TITLE_MAX = 60
+TITLE_TIMEOUT = 20  # seconds; the client falls back to the first question, so a slow model isn't waited on
+# titles at once: no chat slot (a title shouldn't queue behind a chat), but not unbounded either
+title_slots = asyncio.Semaphore(8)
+
+
+def title_conversation(history, budget: int = TITLE_BUDGET) -> str:
+    """The conversation as text, trimmed to the budget: the first user question, then as many of the latest
+    messages as fit (one that doesn't fit ends it)."""
+    lines = [f"{role.capitalize()}: {text}" for role, text in history]
+    first = next((i for i, (role, _) in enumerate(history) if role == "user"), 0)
+    kept, used = {first}, min(len(lines[first]), budget)
+    for i in range(len(lines) - 1, -1, -1):
+        if i in kept:
+            continue
+        if used + len(lines[i]) + 2 > budget:
+            break
+        kept.add(i)
+        used += len(lines[i]) + 2
+    lines[first] = lines[first][:budget]  # a first question longer than the whole budget
+    return "\n\n".join(lines[i] for i in sorted(kept))
+
+
+def clean_title(raw: str) -> str:
+    title = " ".join(raw.split()).strip(" \"'`“”‘’").rstrip(".")
+    return title[:TITLE_MAX].rstrip(" .\"'")
+
+
+@app.post("/title", response_model=TitleResponse)
+async def title(req: TitleRequest) -> TitleResponse:
+    # no admission slot: one short call with reasoning off, not a chat run
+    if title_slots.locked():
+        raise HTTPException(503, "title unavailable: busy; try again")
+    prompt = prompts.TITLE_HUMAN.format(conversation=title_conversation([(m.role, m.content) for m in req.chat_history]))
+    try:
+        async with title_slots:
+            reply = await asyncio.wait_for(get_llm(fast=True).ainvoke([("human", prompt)]), TITLE_TIMEOUT)
+        text = clean_title(reply.text)
+    except Exception:
+        log.exception("title failed")  # never the conversation itself
+        raise HTTPException(503, "title unavailable: the model failed; try again")
+    if not text:
+        raise HTTPException(503, "title unavailable: the model returned nothing")
+    return TitleResponse(title=text)

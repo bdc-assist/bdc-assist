@@ -64,40 +64,42 @@ def _provider(kind: str) -> str:
     return "openai"
 
 
-def _openai_kwargs() -> dict:
+def _openai_kwargs(fast: bool = False) -> dict:
     """Temperature and reasoning for the OpenAI-family clients, by COMPLETION_REASONING_EFFORT.
     Each rule is what the API returned for that model (tests/test_config.py):
       unset   temperature only: gpt-4o-mini rejects any reasoning_effort, even "none"
       none    reasoning off: gpt-6-luna then takes COMPLETION_TEMPERATURE and calls tools on chat completions
       other   no temperature (a reasoning gpt-6-luna takes only its default) and the Responses API, the
               only one where it calls tools while reasoning; its replies are content blocks (graph.py
-              reads .text)."""
+              reads .text).
+    fast (get_llm): a short job, e.g. a title: a reasoning model runs as "none"."""
     if not COMPLETION_REASONING_EFFORT:
         return {"temperature": COMPLETION_TEMPERATURE}
-    if COMPLETION_REASONING_EFFORT == "none":
+    if COMPLETION_REASONING_EFFORT == "none" or fast:
         return {"temperature": COMPLETION_TEMPERATURE, "reasoning_effort": "none"}
     return {"reasoning_effort": COMPLETION_REASONING_EFFORT, "use_responses_api": True}
 
 
 @lru_cache
-def get_llm():
+def get_llm(fast: bool = False):
+    """The completion model; fast: reasoning off where the provider has that (openai/azure/vllm)."""
     provider = _provider("COMPLETION")
     url = os.getenv("COMPLETION_URL")
     model = os.getenv("COMPLETION_MODEL")
     if provider == "openai":
         from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model=model or "gpt-4o-mini", **_openai_kwargs())
+        return ChatOpenAI(model=model or "gpt-4o-mini", **_openai_kwargs(fast))
     if provider == "azure":
         # COMPLETION_MODEL is the *deployment* name here, and COMPLETION_URL the resource root
         from langchain_openai import AzureChatOpenAI
         return AzureChatOpenAI(
-            azure_endpoint=url, azure_deployment=model, **_openai_kwargs(),
+            azure_endpoint=url, azure_deployment=model, **_openai_kwargs(fast),
             api_version=os.getenv("AZURE_API_VERSION", "2024-10-21"),
             api_key=os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY"),
         )
     if provider == "vllm":
         from langchain_openai import ChatOpenAI
-        return ChatOpenAI(base_url=url, model=model, **_openai_kwargs(), api_key=_self_hosted_key())
+        return ChatOpenAI(base_url=url, model=model, **_openai_kwargs(fast), api_key=_self_hosted_key())
     if provider == "ollama":
         from langchain_ollama import ChatOllama
         return ChatOllama(base_url=url, model=model, temperature=COMPLETION_TEMPERATURE)

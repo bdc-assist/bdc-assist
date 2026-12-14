@@ -1,0 +1,60 @@
+{
+ "kg": [
+  {
+   "tool": "get_variable",
+   "args": {
+    "variable_id": "phv00000479"
+   },
+   "label": "MF4 variable",
+   "seeds": [
+    "phv00000479.v1.p1"
+   ],
+   "nodes": [
+    {
+     "id": "phv00000479.v1.p1",
+     "name": "MF4",
+     "type": "variable",
+     "description": "relative weight, exam 1"
+    },
+    {
+     "id": "phs000007.v35.p1",
+     "name": "Framingham Cohort",
+     "type": "study"
+    },
+    {
+     "id": "UMLS:C4284036",
+     "name": "Exam",
+     "type": "concept"
+    },
+    {
+     "id": "UMLS:C4321457",
+     "name": "Examination",
+     "type": "concept"
+    }
+   ],
+   "edges": [
+    {
+     "subject": "phv00000479.v1.p1",
+     "object": "phs000007.v35.p1"
+    },
+    {
+     "subject": "phv00000479.v1.p1",
+     "object": "UMLS:C4284036"
+    },
+    {
+     "subject": "phv00000479.v1.p1",
+     "object": "UMLS:C4321457"
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "dug": [
+   {
+    "title": "Framingham Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000007.v35.p1",
+    "type": "dbgap-study"
+   }
+  ]
+ }
+}

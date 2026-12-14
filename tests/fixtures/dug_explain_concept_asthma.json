@@ -1,0 +1,709 @@
+{
+ "args": {
+  "concept_id": "MONDO:0004979",
+  "per_predicate": 3
+ },
+ "result": {
+  "concept": {
+   "id": "MONDO:0004979",
+   "name": "asthma",
+   "category": "biolink:Disease",
+   "n_variables": 1149,
+   "hub": false
+  },
+  "relationships": [
+   {
+    "predicate": "biolink:has_adverse_event",
+    "direction": "incoming",
+    "total": 67,
+    "edges": [
+     {
+      "subject": "CHEBI:2549",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:2549",
+       "name": "Albuterol",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 109
+      },
+      "FAERS_llr": 10950.875,
+      "agent_type": "manual_agent",
+      "aggregator_knowledge_source": [
+       "infores:drugcentral"
+      ],
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:faers"
+     },
+     {
+      "subject": "CHEBI:5134",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:5134",
+       "name": "Fluticasone",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 0
+      },
+      "FAERS_llr": 1690.25,
+      "agent_type": "manual_agent",
+      "aggregator_knowledge_source": [
+       "infores:drugcentral"
+      ],
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:faers"
+     },
+     {
+      "subject": "CHEBI:28177",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:28177",
+       "name": "Theophylline",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 33
+      },
+      "FAERS_llr": 1368.238,
+      "agent_type": "manual_agent",
+      "aggregator_knowledge_source": [
+       "infores:drugcentral"
+      ],
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:faers"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:causes",
+    "direction": "incoming",
+    "total": 45,
+    "edges": [
+     {
+      "subject": "CHEBI:100241",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:100241",
+       "name": "Ciprofloxacin",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 0
+      },
+      "agent_type": "not_provided",
+      "aggregator_knowledge_source": [
+       "infores:hetionet"
+      ],
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:sider"
+     },
+     {
+      "subject": "CHEBI:15365",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:15365",
+       "name": "Aspirin",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 309
+      },
+      "agent_type": "not_provided",
+      "aggregator_knowledge_source": [
+       "infores:hetionet"
+      ],
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:sider"
+     },
+     {
+      "subject": "CHEBI:15854",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:15854",
+       "name": "Quinine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 35
+      },
+      "agent_type": "not_provided",
+      "aggregator_knowledge_source": [
+       "infores:hetionet"
+      ],
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:sider"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:related_to",
+    "direction": "outgoing",
+    "total": 23,
+    "edges": [
+     {
+      "subject": "MONDO:0004979",
+      "object": "UBERON:0000004",
+      "neighbor": {
+       "id": "UBERON:0000004",
+       "name": "nose",
+       "category": "biolink:GrossAnatomicalStructure",
+       "n_variables": 43
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     },
+     {
+      "subject": "MONDO:0004979",
+      "object": "UBERON:0000011",
+      "neighbor": {
+       "id": "UBERON:0000011",
+       "name": "parasympathetic nervous system",
+       "category": "biolink:GrossAnatomicalStructure",
+       "n_variables": 0
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     },
+     {
+      "subject": "MONDO:0004979",
+      "object": "UBERON:0000482",
+      "neighbor": {
+       "id": "UBERON:0000482",
+       "name": "Basal lamina",
+       "category": "biolink:AnatomicalEntity",
+       "n_variables": 0
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:treats_or_applied_or_studied_to_treat",
+    "direction": "incoming",
+    "total": 22,
+    "edges": [
+     {
+      "subject": "CHEBI:2549",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:2549",
+       "name": "Albuterol",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 109
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:10023788",
+       "PMID:10480584",
+       "PMID:11142280",
+       "PMID:11729705",
+       "PMID:11991558"
+      ],
+      "n_publications": 46
+     },
+     {
+      "subject": "CHEBI:28177",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:28177",
+       "name": "Theophylline",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 33
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:10596698",
+       "PMID:10916367",
+       "PMID:11758890",
+       "PMID:11951074",
+       "PMID:12070353"
+      ],
+      "n_publications": 40
+     },
+     {
+      "subject": "CHEBI:5134",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:5134",
+       "name": "Fluticasone",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:11101185",
+       "PMID:11379810",
+       "PMID:11555383",
+       "PMID:11559968",
+       "PMID:11596838"
+      ],
+      "n_publications": 9
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:contributes_to",
+    "direction": "incoming",
+    "total": 12,
+    "edges": [
+     {
+      "subject": "CHEBI:6804",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:6804",
+       "name": "Methacholine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 17
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:12944497",
+       "PMID:15700024",
+       "PMID:17343743",
+       "PMID:18775882",
+       "PMID:22484343"
+      ],
+      "n_publications": 8
+     },
+     {
+      "subject": "CHEBI:15355",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:15355",
+       "name": "Acetylcholine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 2
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:10550748",
+       "PMID:17336541",
+       "PMID:34774659"
+      ],
+      "n_publications": 3
+     },
+     {
+      "subject": "CHEBI:15365",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:15365",
+       "name": "Aspirin",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 309
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:16340173",
+       "PMID:1751016",
+       "PMID:3539408"
+      ],
+      "n_publications": 3
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:treats",
+    "direction": "incoming",
+    "total": 11,
+    "edges": [
+     {
+      "subject": "CHEBI:18357",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:18357",
+       "name": "Norepinephrine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 12
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugcentral"
+     },
+     {
+      "subject": "CHEBI:2549",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:2549",
+       "name": "Albuterol",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 109
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     },
+     {
+      "subject": "CHEBI:28177",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:28177",
+       "name": "Theophylline",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 33
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:contraindicated_in",
+    "direction": "incoming",
+    "total": 10,
+    "edges": [
+     {
+      "subject": "CHEBI:16469",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:16469",
+       "name": "Estradiol",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 9
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugcentral"
+     },
+     {
+      "subject": "CHEBI:17026",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:17026",
+       "name": "Progesterone",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 115
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugcentral"
+     },
+     {
+      "subject": "CHEBI:17263",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:17263",
+       "name": "Estrone",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 11
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugcentral"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:subclass_of",
+    "direction": "outgoing",
+    "total": 7,
+    "edges": [
+     {
+      "subject": "MONDO:0004979",
+      "object": "HP:0000118",
+      "neighbor": {
+       "id": "HP:0000118",
+       "name": "Phenotypic abnormality",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ubergraph"
+     },
+     {
+      "subject": "MONDO:0004979",
+      "object": "HP:0002086",
+      "neighbor": {
+       "id": "HP:0002086",
+       "name": "Abnormality of the respiratory system",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ubergraph"
+     },
+     {
+      "subject": "MONDO:0004979",
+      "object": "HP:0002715",
+      "neighbor": {
+       "id": "HP:0002715",
+       "name": "Abnormality of the immune system",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ubergraph"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:manifestation_of",
+    "direction": "incoming",
+    "total": 5,
+    "edges": [
+     {
+      "subject": "HP:0002094",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "HP:0002094",
+       "name": "Dyspnea",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 124
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     },
+     {
+      "subject": "HP:0012735",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "HP:0012735",
+       "name": "Cough",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 1250
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     },
+     {
+      "subject": "HP:0030828",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "HP:0030828",
+       "name": "Wheezing",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 269
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:positively_correlated_with",
+    "direction": "incoming",
+    "total": 5,
+    "edges": [
+     {
+      "subject": "CHEBI:17245",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:17245",
+       "name": "Carbon monoxide",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 13
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "statistical_association",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:20123607",
+       "PMID:29317916"
+      ],
+      "n_publications": 2
+     },
+     {
+      "subject": "CHEBI:16480",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:16480",
+       "name": "Nitric Oxide",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 16
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "statistical_association",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:20123607"
+      ],
+      "n_publications": 1
+     },
+     {
+      "subject": "CHEBI:17632",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:17632",
+       "name": "Nitrate",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 71
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "statistical_association",
+      "primary_knowledge_source": "infores:ctd",
+      "publications": [
+       "PMID:32816747"
+      ],
+      "n_publications": 1
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:subclass_of",
+    "direction": "incoming",
+    "total": 2,
+    "edges": [
+     {
+      "subject": "HP:0012042",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "HP:0012042",
+       "name": "Aspirin-induced asthma",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ubergraph"
+     },
+     {
+      "subject": "HP:0012652",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "HP:0012652",
+       "name": "Exercise-induced asthma",
+       "category": "biolink:Disease",
+       "n_variables": 0
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:ubergraph"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:affects",
+    "direction": "outgoing",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "MONDO:0004979",
+      "object": "UBERON:0002185",
+      "neighbor": {
+       "id": "UBERON:0002185",
+       "name": "bronchus",
+       "category": "biolink:GrossAnatomicalStructure",
+       "n_variables": 10
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:ameliorates_condition",
+    "direction": "incoming",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "CHEBI:28918",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:28918",
+       "name": "Epinephrine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 64
+      },
+      "agent_type": "not_provided",
+      "knowledge_level": "not_provided",
+      "primary_knowledge_source": "infores:hetionet"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:applied_to_treat",
+    "direction": "incoming",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "CHEBI:28918",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "CHEBI:28918",
+       "name": "Epinephrine",
+       "category": "biolink:SmallMolecule",
+       "n_variables": 64
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugcentral"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:correlated_with",
+    "direction": "incoming",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "UBERON:0001707",
+      "object": "MONDO:0004979",
+      "neighbor": {
+       "id": "UBERON:0001707",
+       "name": "nasal cavity",
+       "category": "biolink:AnatomicalEntity",
+       "n_variables": 2
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:located_in",
+    "direction": "outgoing",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "MONDO:0004979",
+      "object": "UBERON:0002185",
+      "neighbor": {
+       "id": "UBERON:0002185",
+       "name": "bronchus",
+       "category": "biolink:GrossAnatomicalStructure",
+       "n_variables": 10
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     }
+    ]
+   },
+   {
+    "predicate": "biolink:positively_correlated_with",
+    "direction": "outgoing",
+    "total": 1,
+    "edges": [
+     {
+      "subject": "MONDO:0004979",
+      "object": "HP:0012735",
+      "neighbor": {
+       "id": "HP:0012735",
+       "name": "Cough",
+       "category": "biolink:PhenotypicFeature",
+       "n_variables": 1250
+      },
+      "agent_type": "manual_agent",
+      "knowledge_level": "knowledge_assertion",
+      "primary_knowledge_source": "infores:drugmechdb"
+     }
+    ]
+   }
+  ],
+  "warnings": []
+ }
+}

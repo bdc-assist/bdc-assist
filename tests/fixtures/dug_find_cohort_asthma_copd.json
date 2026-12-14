@@ -1,0 +1,445 @@
+{
+ "args": {
+  "groups": [
+   [
+    "asthma"
+   ],
+   [
+    "COPD"
+   ]
+  ],
+  "limit": 5
+ },
+ "result": {
+  "groups": [
+   {
+    "group": 0,
+    "terms": [
+     "asthma"
+    ],
+    "concepts": [
+     {
+      "id": "MONDO:0004979",
+      "name": "asthma",
+      "category": "biolink:Disease",
+      "n_variables": 1149,
+      "hub": false,
+      "match": {
+       "method": "local_exact",
+       "field": "name"
+      },
+      "term": "asthma"
+     }
+    ]
+   },
+   {
+    "group": 1,
+    "terms": [
+     "COPD"
+    ],
+    "concepts": [
+     {
+      "id": "MONDO:0005002",
+      "name": "chronic obstructive pulmonary disease",
+      "category": "biolink:Disease",
+      "n_variables": 9,
+      "hub": false,
+      "match": {
+       "method": "local_exact",
+       "field": "synonym"
+      },
+      "term": "COPD"
+     },
+     {
+      "id": "MONDO:0011751",
+      "name": "COPD, severe early onset",
+      "category": "biolink:Disease",
+      "n_variables": 4,
+      "hub": false,
+      "match": {
+       "method": "local_exact",
+       "field": "synonym"
+      },
+      "term": "COPD"
+     }
+    ]
+   }
+  ],
+  "program": null,
+  "total": 3,
+  "studies": [
+   {
+    "id": "dbGaP:phs004679.v1.p1",
+    "name": "Improved Cardiovascular Risk Reduction to Enhance Rural Primary Care (ICARE-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004679.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "n_variables": 6,
+    "per_group": [
+     {
+      "group": 0,
+      "n_variables": 3,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs004679_intAsthma.v1.p1",
+        "name": "11. Asthma? (do not include exercise-induced)",
+        "description": "( followuppatientreport ) - 11. asthma? (do not include exercise-induced)",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0004979",
+           "name": "asthma"
+          },
+          "matched_spans": [
+           "Asthma",
+           "asthma"
+          ],
+          "span_fields": [
+           "description",
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       },
+       {
+        "id": "dbGaP:phs004679_intAsthma_rev_mr.v1.p1",
+        "name": "9. Asthma? (excluding exercise induced asthma)",
+        "description": "( baselineconditionsrevised ) - 9. asthma? (excluding exercise induced asthma)",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0004979",
+           "name": "asthma"
+          },
+          "matched_spans": [
+           "Asthma",
+           "asthma"
+          ],
+          "span_fields": [
+           "description",
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       },
+       {
+        "id": "dbGaP:phs004679_intAsthma_rev_pat.v1.p1",
+        "name": "10. Asthma? (excluding exercise induced asthma)",
+        "description": "( baselineconditionsrevised ) - 10. asthma? (excluding exercise induced asthma)",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0004979",
+           "name": "asthma"
+          },
+          "matched_spans": [
+           "Asthma",
+           "asthma"
+          ],
+          "span_fields": [
+           "description",
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "group": 1,
+      "n_variables": 3,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs004679_intCOPD.v1.p1",
+        "name": "12. COPD?",
+        "description": "( followuppatientreport ) - 12. copd?",
+        "relevance_score": 0.898,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0011751",
+           "name": "COPD, severe early onset"
+          },
+          "matched_spans": [
+           "COPD?"
+          ],
+          "span_fields": [
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.898
+         }
+        ]
+       },
+       {
+        "id": "dbGaP:phs004679_intCOPD_rev_mr.v1.p1",
+        "name": "COPD?",
+        "description": "( baselineconditionsrevised ) - copd?",
+        "relevance_score": 0.898,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0011751",
+           "name": "COPD, severe early onset"
+          },
+          "matched_spans": [
+           "COPD?"
+          ],
+          "span_fields": [
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.898
+         }
+        ]
+       },
+       {
+        "id": "dbGaP:phs004679_intCOPD_rev_pat.v1.p1",
+        "name": "11. COPD?",
+        "description": "( baselineconditionsrevised ) - 11. copd?",
+        "relevance_score": 0.898,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0011751",
+           "name": "COPD, severe early onset"
+          },
+          "matched_spans": [
+           "COPD?"
+          ],
+          "span_fields": [
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.898
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs003968.v1.p1",
+    "name": "Weighing Risks and Benefits of Laparoscopic Anti-Reflux Surgery in Patients With Idiopathic Pulmonary Fibrosis (WRAP-IPF-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003968.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "n_variables": 4,
+    "per_group": [
+     {
+      "group": 0,
+      "n_variables": 2,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs003968_ASTHMA.v1.p1",
+        "name": "Asthma",
+        "description": "asthma",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0004979",
+           "name": "asthma"
+          },
+          "matched_spans": [
+           "Asthma",
+           "asthma"
+          ],
+          "span_fields": [
+           "description",
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "group": 1,
+      "n_variables": 2,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs003968_COPD.v1.p1",
+        "name": "Chronic obstructive pulmonary disease (COPD)",
+        "description": "chronic obstructive pulmonary disease (copd)",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0005002",
+           "name": "chronic obstructive pulmonary disease"
+          },
+          "matched_spans": [
+           "chronic obstructive pulmonary disease"
+          ],
+          "span_fields": [
+           "description"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004665.v1.p1",
+    "name": "Rule Out Myocardial Ischemia/Infarction by Computer Assisted Tomography (ROMICAT-II-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004665.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "n_variables": 2,
+    "per_group": [
+     {
+      "group": 0,
+      "n_variables": 1,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs004665_exclus9.v1.p1",
+        "name": "Currently symptomatic asthma",
+        "description": "( screen ) - currently symptomatic asthma",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0004979",
+           "name": "asthma"
+          },
+          "matched_spans": [
+           "asthma"
+          ],
+          "span_fields": [
+           "description",
+           "name"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "group": 1,
+      "n_variables": 1,
+      "best_tier": 1,
+      "sample_variables": [
+       {
+        "id": "dbGaP:phs004665_mdhx_copd.v1.p1",
+        "name": "Chronic lung disease/COPD",
+        "description": "( main ) - chronic lung disease/copd",
+        "relevance_score": 0.899,
+        "evidence_paths": [
+         {
+          "via": "mentions",
+          "concept": {
+           "id": "MONDO:0005002",
+           "name": "chronic obstructive pulmonary disease"
+          },
+          "matched_spans": [
+           "chronic lung disease/copd"
+          ],
+          "span_fields": [
+           "description"
+          ],
+          "lexical_support": "exact",
+          "confidence_tier": 1,
+          "score": 0.899
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "partial_studies": [
+   {
+    "id": "dbGaP:phs003463.v6.p1",
+    "name": "RC_Adult_GRU",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003463.v6.p1",
+    "groups_covered": [
+     0
+    ],
+    "n_variables": 156
+   },
+   {
+    "id": "dbGaP:phs004733.v1.p1",
+    "name": "Childhood Asthma Management Program (CAMP-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+    "groups_covered": [
+     0
+    ],
+    "n_variables": 124
+   },
+   {
+    "id": "dbGaP:phs000007.v35.p1",
+    "name": "Framingham Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000007.v35.p1",
+    "groups_covered": [
+     0
+    ],
+    "n_variables": 123
+   },
+   {
+    "id": "dbGaP:phs004734.v1.p1",
+    "name": "Childhood Asthma Research and Education Network Trial - Prevention of Early Asthma in Kids (CARE-PEAK-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004734.v1.p1",
+    "groups_covered": [
+     0
+    ],
+    "n_variables": 97
+   },
+   {
+    "id": "dbGaP:phs000209.v13.p1",
+    "name": "Multi-Ethnic Study of Atherosclerosis (MESA) Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000209.v13.p1",
+    "groups_covered": [
+     0
+    ],
+    "n_variables": 71
+   }
+  ],
+  "warnings": []
+ }
+}

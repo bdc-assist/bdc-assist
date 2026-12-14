@@ -1,0 +1,86 @@
+{
+ "args": {
+  "query": "heart attack",
+  "limit": 5
+ },
+ "result": {
+  "query": "heart attack",
+  "concepts": [
+   {
+    "id": "MONDO:0005068",
+    "name": "myocardial infarction",
+    "category": "biolink:Disease",
+    "synonyms": [
+     "AMI",
+     "ATTACK CORONARY",
+     "ATTACK HEART (NOS)",
+     "Attack coronary",
+     "Attack heart (NOS)"
+    ],
+    "n_variables": 218,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "synonym"
+    }
+   },
+   {
+    "id": "UMLS:C2964322",
+    "name": "PhenX measure - family history of heart attack",
+    "category": "biolink:PhenotypicFeature",
+    "synonyms": [],
+    "n_variables": 8,
+    "hub": false,
+    "match": {
+     "method": "local_fts",
+     "field": null
+    }
+   },
+   {
+    "id": "UMLS:C3843082",
+    "name": "Heart attack or M.I.",
+    "category": "biolink:PhenotypicFeature",
+    "synonyms": [
+     "Heart attack or M.I."
+    ],
+    "n_variables": 175,
+    "hub": false,
+    "match": {
+     "method": "local_fts",
+     "field": null
+    }
+   },
+   {
+    "id": "UMLS:C4699470",
+    "name": "Heart attack (myocardial infarction)",
+    "category": "biolink:PhenotypicFeature",
+    "synonyms": [],
+    "n_variables": 175,
+    "hub": false,
+    "match": {
+     "method": "local_fts",
+     "field": null
+    }
+   },
+   {
+    "id": "MONDO:0004781",
+    "name": "acute myocardial infarction",
+    "category": "biolink:Disease",
+    "synonyms": [
+     "AMI",
+     "AMI NOS, unspecified",
+     "Acute MI",
+     "MI, ACUTE",
+     "acute MI"
+    ],
+    "n_variables": 212,
+    "hub": false,
+    "match": {
+     "method": "local_fts",
+     "field": null
+    }
+   }
+  ],
+  "warnings": []
+ }
+}

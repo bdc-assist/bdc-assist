@@ -162,3 +162,22 @@ def test_numeric_settings_are_floored_and_ignore_a_trailing_comment(monkeypatch)
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_get_llm_fast_turns_reasoning_off(monkeypatch):
+    # a title is quick and cheap: reasoning "none" (chat completions, temperature kept) when one is set;
+    # nothing to turn off when unset
+    from r_assist import config
+
+    monkeypatch.setenv("COMPLETION_MODEL_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    try:
+        for value, effort in (("", None), ("medium", "none")):
+            monkeypatch.setenv("COMPLETION_REASONING_EFFORT", value)
+            importlib.reload(config)
+            params = config.get_llm(fast=True)._default_params
+            assert params.get("reasoning_effort") == effort and not config.get_llm(fast=True).use_responses_api, value
+            assert config.get_llm(fast=True) is not config.get_llm()
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)

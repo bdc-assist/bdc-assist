@@ -1,6 +1,9 @@
+import asyncio
+
 """api.py's chat routes: what reaches the graph."""
 
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 
 from r_assist import api
 from r_assist.graph import BotState
@@ -69,3 +72,80 @@ def test_a_long_history_keeps_its_last_messages(monkeypatch):
     assert c.post("/chat/stream", json={"input": "q", "chat_history": history}).status_code == 200
     kept = [(m["role"], m["content"]) for m in history[-api.MAX_HISTORY:]]
     assert api.MAX_HISTORY == 200 and [i["chat_history"] for i in g.inputs] == [kept, kept]
+
+
+class TitleLLM:
+    def __init__(self, reply="x"):
+        self.reply, self.prompts = reply, []
+
+    async def ainvoke(self, messages):
+        self.prompts.append(messages)
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return AIMessage(content=self.reply)
+
+
+def _title(monkeypatch, llm, history):
+    monkeypatch.setattr(api, "get_llm", lambda fast=False: llm)
+    return TestClient(api.app).post("/title", json={"chat_history": history})
+
+
+def test_title_is_cleaned(monkeypatch):
+    # quotes, a trailing period, stray whitespace and over-long output are fixed on the server
+    turn = [{"role": "user", "content": "Why does login loop?"}]
+    r = _title(monkeypatch, TitleLLM('  "Login   loop:\n who to contact."  '), turn)
+    assert (r.status_code, r.json()) == (200, {"title": "Login loop: who to contact"})
+    r = _title(monkeypatch, TitleLLM("word " * 30 + "."), turn)
+    assert len(r.json()["title"]) <= 60 and r.json()["title"] == r.json()["title"].strip()
+
+
+def test_title_needs_a_history(monkeypatch):
+    llm = TitleLLM("t")
+    assert _title(monkeypatch, llm, []).status_code == 422
+    assert _title(monkeypatch, llm, [{"role": "system", "content": "x"}]).status_code == 422
+    assert llm.prompts == []
+
+
+def test_title_model_failure_is_a_503(monkeypatch):
+    turn = [{"role": "user", "content": "q"}]
+    r = _title(monkeypatch, TitleLLM(RuntimeError("gateway down")), turn)
+    assert r.status_code == 503 and "gateway down" not in r.json()["detail"]
+    assert _title(monkeypatch, TitleLLM('" "'), turn).status_code == 503  # nothing left after cleaning
+
+
+def test_title_does_not_take_a_chat_slot(monkeypatch):
+    monkeypatch.setattr(api, "admission", api.Admission(1, 0))
+    api.admission.busy = 1  # a chat running, no line: /chat would get a 503
+    assert _title(monkeypatch, TitleLLM("Ok"), [{"role": "user", "content": "q"}]).status_code == 200
+
+
+def test_title_trim_keeps_the_first_question_and_the_latest():
+    history = [("user", "FIRST")] + [("assistant" if n % 2 else "user", f"m{n:03}" + "x" * 996) for n in range(40)]
+    text = api.title_conversation(history, budget=5000)
+    assert text.startswith("User: FIRST") and "m039" in text and "m000" not in text
+    assert text.index("m038") < text.index("m039")  # original order
+    assert len(text) <= 5000 + len("User: FIRST") + 2
+    short = [("user", "a"), ("assistant", "b")]
+    assert api.title_conversation(short) == "User: a\n\nAssistant: b"
+    assert len(api.title_conversation([("user", "x" * 20_000)], budget=100)) <= 100 + len("User: ")
+
+
+class SlowLLM:
+    async def ainvoke(self, messages):
+        await asyncio.sleep(5)
+        return AIMessage(content="too late")
+
+
+def test_title_gives_up_on_a_hung_model(monkeypatch):
+    # a provider that never answers must not hold the request (and a model call) open forever
+    monkeypatch.setattr(api, "TITLE_TIMEOUT", 0.05)
+    r = _title(monkeypatch, SlowLLM(), [{"role": "user", "content": "q"}])
+    assert r.status_code == 503
+
+
+def test_title_refuses_at_once_when_too_many_are_running(monkeypatch):
+    # titles have their own small cap, so a flood can't run unbounded model calls next to the chats
+    monkeypatch.setattr(api, "title_slots", asyncio.Semaphore(0))
+    llm = TitleLLM("t")
+    r = _title(monkeypatch, llm, [{"role": "user", "content": "q"}])
+    assert r.status_code == 503 and llm.prompts == []

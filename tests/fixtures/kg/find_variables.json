@@ -1,0 +1,305 @@
+{
+ "kg": [
+  {
+   "tool": "find_variables",
+   "args": {
+    "concepts": [
+     "body mass index"
+    ],
+    "limit": 10
+   },
+   "label": "body mass index variables",
+   "seeds": [
+    "EFO:0004340",
+    "UMLS:C1305855",
+    "NCIT:C138901"
+   ],
+   "nodes": [
+    {
+     "id": "phs002348_bmi.v1.p1",
+     "name": "bmi",
+     "type": "variable",
+     "description": "body mass index (bmi)"
+    },
+    {
+     "id": "phs002348.v1.p1",
+     "name": "Multicenter Study of Hydroxyurea (MSH)",
+     "type": "study"
+    },
+    {
+     "id": "EFO:0004340",
+     "name": "body mass index",
+     "type": "concept",
+     "category": "biolink:PhenotypicFeature"
+    },
+    {
+     "id": "UMLS:C1305855",
+     "name": "Body mass index",
+     "type": "concept",
+     "category": "biolink:ClinicalAttribute"
+    },
+    {
+     "id": "NCIT:C138901",
+     "name": "Body Mass Index Finding",
+     "type": "concept",
+     "category": "biolink:PhenotypicFeature"
+    },
+    {
+     "id": "phs002362_PFT_BMI.v1.p1",
+     "name": "PFT_BMI",
+     "type": "variable",
+     "description": "body mass index"
+    },
+    {
+     "id": "phs002362.v1.p1",
+     "name": "Cooperative Study of Sickle Cell Disease (CSSCD)",
+     "type": "study"
+    },
+    {
+     "id": "phs003483_BMI.v1.p1",
+     "name": "BMI",
+     "type": "variable",
+     "description": "derived: body mass index (kg/m^2)"
+    },
+    {
+     "id": "phs003483.v1.p1",
+     "name": "Systolic Blood Pressure Intervention Trial (SPRINT-BioLINCC)",
+     "type": "study"
+    },
+    {
+     "id": "phs003594_BMI.v1.p1",
+     "name": "BMI",
+     "type": "variable",
+     "description": "( fhs-os ) - body mass index (kg/m2)"
+    },
+    {
+     "id": "phs003594.v1.p1",
+     "name": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+     "type": "study"
+    },
+    {
+     "id": "phs003594_BMI1.v1.p1",
+     "name": "BMI1",
+     "type": "variable",
+     "description": "( fhs-gen-iii ) - body mass index (kg/mтв), exam 1"
+    },
+    {
+     "id": "phs003594_BMI10.v1.p1",
+     "name": "BMI10",
+     "type": "variable",
+     "description": "( fhs-cohort ) - body mass index, exam 10"
+    },
+    {
+     "id": "phs003594_BMI11.v1.p1",
+     "name": "BMI11",
+     "type": "variable",
+     "description": "( fhs-cohort ) - body mass index, exam 11"
+    },
+    {
+     "id": "phs003594_BMI12.v1.p1",
+     "name": "BMI12",
+     "type": "variable",
+     "description": "( fhs-cohort ) - body mass index, exam 12"
+    },
+    {
+     "id": "phs003594_BMI13.v1.p1",
+     "name": "BMI13",
+     "type": "variable",
+     "description": "( fhs-cohort ) - body mass index, exam 13"
+    },
+    {
+     "id": "phs003594_BMI14.v1.p1",
+     "name": "BMI14",
+     "type": "variable",
+     "description": "( fhs-cohort ) - body mass index, exam 14"
+    }
+   ],
+   "edges": [
+    {
+     "subject": "phs002348_bmi.v1.p1",
+     "object": "phs002348.v1.p1"
+    },
+    {
+     "subject": "phs002348_bmi.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs002348_bmi.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs002348_bmi.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs002362_PFT_BMI.v1.p1",
+     "object": "phs002362.v1.p1"
+    },
+    {
+     "subject": "phs002362_PFT_BMI.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs002362_PFT_BMI.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs002362_PFT_BMI.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003483_BMI.v1.p1",
+     "object": "phs003483.v1.p1"
+    },
+    {
+     "subject": "phs003483_BMI.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003483_BMI.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003483_BMI.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI1.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI1.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI1.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI1.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI10.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI10.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI10.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI10.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI11.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI11.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI11.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI11.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI12.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI12.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI12.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI12.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI13.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI13.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI13.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI13.v1.p1",
+     "object": "NCIT:C138901"
+    },
+    {
+     "subject": "phs003594_BMI14.v1.p1",
+     "object": "phs003594.v1.p1"
+    },
+    {
+     "subject": "phs003594_BMI14.v1.p1",
+     "object": "EFO:0004340"
+    },
+    {
+     "subject": "phs003594_BMI14.v1.p1",
+     "object": "UMLS:C1305855"
+    },
+    {
+     "subject": "phs003594_BMI14.v1.p1",
+     "object": "NCIT:C138901"
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "dug": [
+   {
+    "title": "Multicenter Study of Hydroxyurea (MSH)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002348.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Cooperative Study of Sickle Cell Disease (CSSCD)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002362.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Systolic Blood Pressure Intervention Trial (SPRINT-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003483.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Framingham Heart Study-Cohort (FHS-Cohort) - BioLINCC",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003594.v1.p1",
+    "type": "dbgap-study"
+   }
+  ]
+ }
+}

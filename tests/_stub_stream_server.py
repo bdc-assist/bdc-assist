@@ -18,16 +18,17 @@ about 3 s, beside the guardrail) puts papers in done's "related", as examples/bd
   publications         3 related papers, none cited: the usual case
   cited_publications   the agent searched papers too: 2 in sources.artie, plus 2 related
 Graph keywords are named after the Dug tool whose real result (tests/fixtures/) they replay, and
-combine: each adds its calls, so "concept_graph_2 concept_connections" draws asthma and COPD
-plus asthma's related concepts.
-  concept_graph        get_concept_graph, congenital heart disease (dug_concept_graph_chd.json)
-  concept_graph_2      get_concept_graph twice, asthma and COPD (dug_concept_graph_asthma_copd.json)
-  concept_connections  get_concept_connections, asthma (dug_concept_connections_asthma.json):
-                       concept–concept edges, no variables or studies
-  cohort_variables     find_cohort_variables, asthma + COPD (dug_find_cohort_variables_asthma_copd.json):
-                       search-term nodes, no concepts
-  search_concepts      search_concepts, body mass index (dug_search_concepts_bmi.json): 10 variables
-                       each linked to the same 9 concepts, no studies, no seeds
+combine: each adds its calls, so "find_cohort explain_concept" draws the asthma + COPD cohort plus
+asthma's related concepts.
+  find_studies     find_studies, asthma (dug_find_studies_asthma.json): 5 studies through their top
+                   variables, 11 studies in sources (with the title matches)
+  find_variables   find_variables, body mass index (dug_find_variables_bmi.json): 10 variables, their
+                   studies and concepts
+  find_cohort      find_cohort, asthma + COPD (dug_find_cohort_asthma_copd.json): 3 studies, their
+                   sample variables, the groups' concepts as seeds
+  explain_concept  explain_concept, asthma (dug_explain_concept_asthma.json): concept–concept edges
+                   with predicates, no variables or studies
+  get_variable     get_variable, MF4 (dug_get_variable_mf4.json): one variable, its study, 2 concepts
 Their graphs are tests/fixtures/kg/<keyword>.json, made by tests/make_kg_fixtures.py.
 """
 
@@ -203,6 +204,16 @@ class ScriptedLLM:
         return AIMessage(content=reply)
 
 
+class TitleLLM:
+    """POST /title: the first 5 words of the conversation's first user message."""
+
+    async def ainvoke(self, messages):
+        conversation = messages[-1][1].split("<conversation>")[1]
+        first = re.search(r"User: (.*)", conversation).group(1)
+        return AIMessage(content=" ".join(first.split()[:5]))
+
+
+api.get_llm = lambda fast=False: TitleLLM()
 api.graph = build_graph(ScriptedLLM(), SlowAgent(), TOPICS, nodes=NODES)
 api.extra_fields = node_fields(NODES)  # the real lifespan sets these; the stub skips it
 
