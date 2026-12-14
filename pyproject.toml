@@ -25,3 +25,15 @@ dev = [
 # not installed — run from the repo root (same convention as r_doc_mcp)
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+# Findings that predate CI (ruff 0.17 defaults). Code left as-is; drop entries as the files are fixed.
+"docs/draw_workflow.py" = ["RUF100"]
+"r_assist/agent.py" = ["BLE001", "TRY004"]
+"r_assist/api.py" = ["I001"]
+"r_assist/graph.py" = ["BLE001", "I001", "RUF007", "TRY004"]
+"tests/_stub_stream_server.py" = ["FURB167", "PLR0402", "RUF059", "SIM905"]
+"tests/e2e_routes.py" = ["BLE001", "RUF100"]
+"tests/loadtest.py" = ["ASYNC230", "BLE001", "I001", "PLR1711", "RET501"]
+"tests/test_graph.py" = ["I001", "RUF012"]
+"tests/test_prompts.py" = ["PLW1510"]
