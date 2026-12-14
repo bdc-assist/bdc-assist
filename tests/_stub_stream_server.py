@@ -21,9 +21,15 @@ Graph keywords are named after the Dug tool whose real result (tests/fixtures/) 
 combine: each adds its calls, so "find_cohort explain_concept" draws the asthma + COPD cohort plus
 asthma's related concepts.
   find_studies     find_studies, asthma (dug_find_studies_asthma.json): 5 studies through their top
-                   variables, 11 studies in sources (with the title matches)
+                   variables and descriptions, 8 title matches (6 by title only); 11 studies in sources
+  find_studies_multi  find_studies, asthma + COPD (dug_find_studies_asthma_copd.json): two terms, 5
+                   studies, each linked by its description to one (Framingham: COPD, tier 2)
+  find_studies_title  find_studies, query "asthma COPD" (dug_find_studies_query_asthma_copd.json): no
+                   concept (a warning), one study found by its title only, unlinked
   find_variables   find_variables, body mass index (dug_find_variables_bmi.json): 10 variables, their
-                   studies and concepts
+                   studies and concepts (3 concepts for the one term)
+  find_variables_text  find_variables, query "asthma inhaler" (dug_find_variables_text_asthma_inhaler.json):
+                   no exact concept, its closest match (Epinephrine, a warning), 3 text matches
   find_cohort      find_cohort, asthma + COPD (dug_find_cohort_asthma_copd.json): 3 studies, their
                    sample variables, the groups' concepts as seeds
   explain_concept  explain_concept, asthma (dug_explain_concept_asthma.json): concept–concept edges

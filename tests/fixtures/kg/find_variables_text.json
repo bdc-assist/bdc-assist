@@ -1,0 +1,281 @@
+{
+ "kg": [
+  {
+   "tool": "find_variables",
+   "args": {
+    "query": "asthma inhaler",
+    "limit": 3
+   },
+   "label": "asthma inhaler variables",
+   "seeds": [
+    "CHEBI:28918"
+   ],
+   "attributes": {
+    "total": 64,
+    "warnings": [
+     "no exact concept for 'asthma inhaler'; using closest match CHEBI:28918 (Epinephrine)"
+    ],
+    "terms": [
+     {
+      "term": "asthma inhaler",
+      "concepts": [
+       {
+        "id": "CHEBI:28918",
+        "name": "Epinephrine",
+        "match": {
+         "method": "local_fts",
+         "field": null
+        },
+        "n_variables": 64,
+        "hub": false
+       }
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "phv00120750.v1.p1",
+     "name": "FL1EPI",
+     "type": "variable",
+     "description": "urinary epinephrine (pmol/ml)",
+     "attributes": {
+      "relevance_score": 0.899,
+      "dug_id": "phv00120750.v1.p1"
+     }
+    },
+    {
+     "id": "phs000285.v3.p1",
+     "name": "Coronary Artery Risk Development in Young Adults (CARDIA) Study - Cohort",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000285.v3.p1"
+     }
+    },
+    {
+     "id": "CHEBI:28918",
+     "name": "Epinephrine",
+     "type": "concept",
+     "category": "biolink:SmallMolecule",
+     "attributes": {
+      "n_variables": 64,
+      "hub": false
+     }
+    },
+    {
+     "id": "phv00120756.v1.p1",
+     "name": "FL1EPIFL",
+     "type": "variable",
+     "description": "flag for undetectable epinephrine levels",
+     "attributes": {
+      "relevance_score": 0.899,
+      "dug_id": "phv00120756.v1.p1"
+     }
+    },
+    {
+     "id": "phv00124057.v1.p1",
+     "name": "epinephrine",
+     "type": "variable",
+     "description": "epinephrine (ug/dl)",
+     "attributes": {
+      "relevance_score": 0.899,
+      "dug_id": "phv00124057.v1.p1"
+     }
+    },
+    {
+     "id": "phs000284.v2.p1",
+     "name": "NHLBI Cleveland Family Study (CFS) Candidate Gene Association Resource (CARe)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000284.v2.p1"
+     }
+    },
+    {
+     "id": "phs004732_MQ120.v1.p1",
+     "name": "20. Felt dependent on my asthma inhalers",
+     "type": "variable",
+     "description": "( trim_mqlq ) - 20. felt dependent on my asthma inhalers",
+     "attributes": {
+      "relevance_score": 0.2,
+      "dug_id": "phs004732_MQ120.v1.p1",
+      "text_match": {
+       "score": 0.2,
+       "fts_terms": "asthma inhaler"
+      }
+     }
+    },
+    {
+     "id": "phs004732.v1.p1",
+     "name": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1"
+     }
+    },
+    {
+     "id": "phs003637_ISTRD1.v1.p1",
+     "name": "Inhaled steroids for asthma",
+     "type": "variable",
+     "description": "( baseline - coremeasures ) - inhaled steroids for asthma",
+     "attributes": {
+      "relevance_score": 0.067,
+      "dug_id": "phs003637_ISTRD1.v1.p1",
+      "text_match": {
+       "score": 0.067,
+       "fts_terms": "asthma inhaler"
+      }
+     }
+    },
+    {
+     "id": "phs003637.v2.p1",
+     "name": "Sleep Heart Health Study (SHHS-BioLINCC-NSRR)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003637.v2.p1"
+     }
+    },
+    {
+     "id": "phs003637_ISTRD2.v1.p1",
+     "name": "INHALED STEROIDS FOR ASTHMA",
+     "type": "variable",
+     "description": "( followup - coremeasures ) - inhaled steroids for asthma",
+     "attributes": {
+      "relevance_score": 0.067,
+      "dug_id": "phs003637_ISTRD2.v1.p1",
+      "text_match": {
+       "score": 0.067,
+       "fts_terms": "asthma inhaler"
+      }
+     }
+    }
+   ],
+   "edges": [
+    {
+     "subject": "phv00120750.v1.p1",
+     "object": "phs000285.v3.p1"
+    },
+    {
+     "subject": "phv00120750.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "epinephrine"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phv00120756.v1.p1",
+     "object": "phs000285.v3.p1"
+    },
+    {
+     "subject": "phv00120756.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "epinephrine"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phv00124057.v1.p1",
+     "object": "phs000284.v2.p1"
+    },
+    {
+     "subject": "phv00124057.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "epinephrine",
+       "epinephrine "
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs004732_MQ120.v1.p1",
+     "object": "phs004732.v1.p1"
+    },
+    {
+     "subject": "phs004732_MQ120.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "text_match",
+      "score": 0.2,
+      "fts_terms": "asthma inhaler"
+     }
+    },
+    {
+     "subject": "phs003637_ISTRD1.v1.p1",
+     "object": "phs003637.v2.p1"
+    },
+    {
+     "subject": "phs003637_ISTRD1.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "text_match",
+      "score": 0.067,
+      "fts_terms": "asthma inhaler"
+     }
+    },
+    {
+     "subject": "phs003637_ISTRD2.v1.p1",
+     "object": "phs003637.v2.p1"
+    },
+    {
+     "subject": "phs003637_ISTRD2.v1.p1",
+     "object": "CHEBI:28918",
+     "attributes": {
+      "via": "text_match",
+      "score": 0.067,
+      "fts_terms": "asthma inhaler"
+     }
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "dug": [
+   {
+    "title": "Coronary Artery Risk Development in Young Adults (CARDIA) Study - Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000285.v3.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "NHLBI Cleveland Family Study (CFS) Candidate Gene Association Resource (CARe)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000284.v2.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1",
+    "type": "dbgap-study"
+   },
+   {
+    "title": "Sleep Heart Health Study (SHHS-BioLINCC-NSRR)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003637.v2.p1",
+    "type": "dbgap-study"
+   }
+  ]
+ }
+}

@@ -10,127 +10,315 @@
    "seeds": [
     "MONDO:0004979"
    ],
+   "attributes": {
+    "total": 99,
+    "terms": [
+     {
+      "term": "asthma",
+      "concepts": [
+       {
+        "id": "MONDO:0004979",
+        "name": "asthma",
+        "match": {
+         "method": "local_exact",
+         "field": "name"
+        },
+        "n_variables": 1149,
+        "hub": false
+       }
+      ]
+     }
+    ]
+   },
    "nodes": [
     {
      "id": "phs004733_AA129.v1.p1",
      "name": "29  Child has prescribed asthma med",
      "type": "variable",
-     "description": "( aa1 ) - 29 child has prescribed asthma med"
+     "description": "( aa1 ) - 29 child has prescribed asthma med",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004733.v1.p1",
      "name": "Childhood Asthma Management Program (CAMP-BioLINCC)",
-     "type": "study"
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+      "programs": [
+       "BioLINCC"
+      ],
+      "n_variables": 124,
+      "n_tier1": 124,
+      "about_concept": true
+     }
     },
     {
      "id": "MONDO:0004979",
      "name": "asthma",
      "type": "concept",
-     "category": "biolink:Disease"
+     "category": "biolink:Disease",
+     "attributes": {
+      "n_variables": 1149,
+      "hub": false
+     }
     },
     {
      "id": "phs004733_AA131.v1.p1",
      "name": "31  Skips asthma medicine sometimes",
      "type": "variable",
-     "description": "( aa1 ) - 31 skips asthma medicine sometimes"
+     "description": "( aa1 ) - 31 skips asthma medicine sometimes",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004733_AA141C.v1.p1",
      "name": "41c Better knowledge of asthma",
      "type": "variable",
-     "description": "( aa1 ) - 41c better knowledge of asthma"
+     "description": "( aa1 ) - 41c better knowledge of asthma",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004734_AEX_1010.v1.p1",
      "name": "Has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianУЂТТs office, urgent care, or emergency department?",
      "type": "variable",
-     "description": "( acute_ex ) - has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianуђттs office, urgent care, or emergency department?"
+     "description": "( acute_ex ) - has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianуђттs office, urgent care, or emergency department?",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004734.v1.p1",
      "name": "Childhood Asthma Research and Education Network Trial - Prevention of Early Asthma in Kids (CARE-PEAK-BioLINCC)",
-     "type": "study"
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004734.v1.p1",
+      "programs": [
+       "BioLINCC"
+      ],
+      "n_variables": 97,
+      "n_tier1": 97,
+      "about_concept": true
+     }
     },
     {
      "id": "phs004734_AFT_1000.v1.p1",
      "name": "During the past month, has the child had any unscheduled physician office, ER, or urgent care visits for asthma symptoms?",
      "type": "variable",
-     "description": "( aft_eval ) - during the past month, has the child had any unscheduled physician office, er, or urgent care visits for asthma symptoms?"
+     "description": "( aft_eval ) - during the past month, has the child had any unscheduled physician office, er, or urgent care visits for asthma symptoms?",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004734_AFT_1010.v1.p1",
      "name": "During the past month, has the child been hospitalized for asthma?",
      "type": "variable",
-     "description": "( aft_eval ) - during the past month, has the child been hospitalized for asthma?"
+     "description": "( aft_eval ) - during the past month, has the child been hospitalized for asthma?",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004732_AS107.v1.p1",
      "name": "7. How many days were you awakened at night by your asthma",
      "type": "variable",
-     "description": "( trim_asui ) - 7. how many days were you awakened at night by your asthma"
+     "description": "( trim_asui ) - 7. how many days were you awakened at night by your asthma",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004732.v1.p1",
      "name": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
-     "type": "study"
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1",
+      "programs": [
+       "BioLINCC"
+      ],
+      "n_variables": 29,
+      "n_tier1": 29,
+      "about_concept": true,
+      "title_match": true
+     }
     },
     {
      "id": "phs004732_AS109.v1.p1",
      "name": "9. How many days were bothered by side effects of asthma medication",
      "type": "variable",
-     "description": "( trim_asui ) - 9. how many days were bothered by side effects of asthma medication"
+     "description": "( trim_asui ) - 9. how many days were bothered by side effects of asthma medication",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs004732_AS110.v1.p1",
      "name": "10. How severe were the side effects of your asthma medication",
      "type": "variable",
-     "description": "( trim_asui ) - 10. how severe were the side effects of your asthma medication"
+     "description": "( trim_asui ) - 10. how severe were the side effects of your asthma medication",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phv00420856.v1.p1",
      "name": "N_ICUAsthma",
      "type": "variable",
-     "description": "ever had icu admission because of asthma: medical hx"
+     "description": "ever had icu admission because of asthma: medical hx",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs001446.v3.p1",
      "name": "NHLBI TOPMed: Severe Asthma Research Program (SARP)",
-     "type": "study"
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001446.v3.p1",
+      "programs": [
+       "TOPMed"
+      ],
+      "n_variables": 6,
+      "n_tier1": 6,
+      "about_concept": true
+     }
     },
     {
      "id": "phv00420857.v1.p1",
      "name": "N_VentAsthma",
      "type": "variable",
-     "description": "ever had intubation or assisted ventilation because of asthma: medical hx"
+     "description": "ever had intubation or assisted ventilation because of asthma: medical hx",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phv00420862.v1.p1",
      "name": "ervisit",
      "type": "variable",
-     "description": "er or urgent care visits for asthma in last year: screening questionnaire"
+     "description": "er or urgent care visits for asthma in last year: screening questionnaire",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phv00070939.v1.p1",
      "name": "age_onset",
      "type": "variable",
-     "description": "age at first asthma symptoms"
+     "description": "age at first asthma symptoms",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phs000166.v2.p1",
      "name": "National Heart, Lung, and Blood Institute SNP Health Association Asthma Resource Project (SHARP)",
-     "type": "study"
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000166.v2.p1",
+      "programs": [
+       "Parent"
+      ],
+      "n_variables": 4,
+      "n_tier1": 4,
+      "about_concept": true,
+      "title_match": true
+     }
     },
     {
      "id": "phv00071046.v1.p1",
      "name": "case_control_peak",
      "type": "variable",
-     "description": "\"affection status in peak. subjects in the peak protocol were classified as \"\"case\"\" if they had asthma symptoms more than 2 days per week during the 3rd year of the study. therefore, this does not represent \"\"baseline\"\" data. however, peak subjects were not on active study medication during the 3rd year.\""
+     "description": "\"affection status in peak. subjects in the peak protocol were classified as \"\"case\"\" if they had asthma symptoms more than 2 days per week during the 3rd year of the study. therefore, this does not represent \"\"baseline\"\" data. however, peak subjects were not on active study medication during the 3rd year.\"",
+     "attributes": {
+      "relevance_score": 0.899
+     }
     },
     {
      "id": "phv00071158.v1.p1",
      "name": "age_onset",
      "type": "variable",
-     "description": "age at first asthma symptoms. this is the midpoint of the 10-year age of onset categories from the acrn age of onset field."
+     "description": "age at first asthma symptoms. this is the midpoint of the 10-year age of onset categories from the acrn age of onset field.",
+     "attributes": {
+      "relevance_score": 0.899
+     }
+    },
+    {
+     "id": "phs000422.v1.p1",
+     "name": "NHLBI GO-ESP: Lung Cohorts Exome Sequencing Project (Asthma): Genetic variants affecting susceptibility and severity",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000422.v1.p1",
+      "programs": [
+       "Parent"
+      ],
+      "title_match": true
+     }
+    },
+    {
+     "id": "phs000920.v6.p1",
+     "name": "NHLBI TOPMed - NHGRI CCDG: Genes-Environments and Admixture in Latino Asthmatics (GALA II)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000920.v6.p1",
+      "programs": [
+       "TOPMed"
+      ],
+      "title_match": true
+     }
+    },
+    {
+     "id": "phs000921.v5.p1",
+     "name": "NHLBI TOPMed: Study of African Americans, Asthma, Genes and Environment (SAGE)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000921.v5.p1",
+      "programs": [
+       "TOPMed"
+      ],
+      "title_match": true
+     }
+    },
+    {
+     "id": "phs000988.v6.p1",
+     "name": "NHLBI TOPMed: The Genetic Epidemiology of Asthma in Costa Rica",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000988.v6.p1",
+      "programs": [
+       "TOPMed"
+      ],
+      "title_match": true
+     }
+    },
+    {
+     "id": "phs004660.v1.p1",
+     "name": "AsthmaNet Airway Microbiome in Asthma: Relationships to Asthma Phenotype and Inhaled Corticosteroid Treatment (AsthmaNet Microbiome-BioLINCC)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004660.v1.p1",
+      "programs": [
+       "BioLINCC"
+      ],
+      "title_match": true
+     }
+    },
+    {
+     "id": "phs004585.v1.p1",
+     "name": "AsthmaNet Best African American Response to Asthma Drugs (BARD-BioLINCC)",
+     "type": "study",
+     "attributes": {
+      "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004585.v1.p1",
+      "programs": [
+       "BioLINCC"
+      ],
+      "title_match": true
+     }
     }
    ],
    "edges": [
@@ -140,7 +328,21 @@
     },
     {
      "subject": "phs004733_AA129.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma",
+       "asthma med"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004733_AA131.v1.p1",
@@ -148,7 +350,21 @@
     },
     {
      "subject": "phs004733_AA131.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma",
+       "asthma med"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004733_AA141C.v1.p1",
@@ -156,7 +372,37 @@
     },
     {
      "subject": "phs004733_AA141C.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs004733.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "study_mentions",
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
     },
     {
      "subject": "phs004734_AEX_1010.v1.p1",
@@ -164,7 +410,20 @@
     },
     {
      "subject": "phs004734_AEX_1010.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004734_AFT_1000.v1.p1",
@@ -172,7 +431,20 @@
     },
     {
      "subject": "phs004734_AFT_1000.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004734_AFT_1010.v1.p1",
@@ -180,7 +452,36 @@
     },
     {
      "subject": "phs004734_AFT_1010.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs004734.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "study_mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
     },
     {
      "subject": "phs004732_AS107.v1.p1",
@@ -188,7 +489,20 @@
     },
     {
      "subject": "phs004732_AS107.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004732_AS109.v1.p1",
@@ -196,7 +510,20 @@
     },
     {
      "subject": "phs004732_AS109.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phs004732_AS110.v1.p1",
@@ -204,7 +531,37 @@
     },
     {
      "subject": "phs004732_AS110.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs004732.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "study_mentions",
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
     },
     {
      "subject": "phv00420856.v1.p1",
@@ -212,7 +569,22 @@
     },
     {
      "subject": "phv00420856.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "Asthma",
+       "Asthma)",
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phv00420857.v1.p1",
@@ -220,7 +592,22 @@
     },
     {
      "subject": "phv00420857.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "Asthma",
+       "Asthma)",
+       "asthma"
+      ],
+      "span_fields": [
+       "description",
+       "name"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phv00420862.v1.p1",
@@ -228,7 +615,36 @@
     },
     {
      "subject": "phv00420862.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs001446.v3.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "study_mentions",
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
     },
     {
      "subject": "phv00070939.v1.p1",
@@ -236,7 +652,19 @@
     },
     {
      "subject": "phv00070939.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phv00071046.v1.p1",
@@ -244,7 +672,19 @@
     },
     {
      "subject": "phv00071046.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
     },
     {
      "subject": "phv00071158.v1.p1",
@@ -252,7 +692,92 @@
     },
     {
      "subject": "phv00071158.v1.p1",
-     "object": "MONDO:0004979"
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "mentions",
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.899
+     }
+    },
+    {
+     "subject": "phs000166.v2.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "study_mentions",
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    },
+    {
+     "subject": "phs000166.v2.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs000422.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs000920.v6.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs000921.v5.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs000988.v6.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs004732.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs004660.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
+    },
+    {
+     "subject": "phs004585.v1.p1",
+     "object": "MONDO:0004979",
+     "attributes": {
+      "via": "title_match"
+     }
     }
    ]
   }

@@ -381,8 +381,10 @@ draft), `canned` (predefined reply), `nosources`, `crash` (the stream ends with 
 related_work step and combine with the others: `publications` (3 related papers),
 `cited_publications` (2 papers in `sources.artie`, plus 2 related). Graph
 keywords replay a real Dug result for the tool they're named after, and combine:
-`find_studies` (asthma), `find_variables` (body mass index), `find_cohort` (asthma + COPD),
-`explain_concept` (asthma's related concepts), `get_variable` (one variable). Without one, the answer has no graph.
+`find_studies` (asthma), `find_studies_multi` (asthma + COPD), `find_studies_title` (a query with no concept,
+a title match only), `find_variables` (body mass index), `find_variables_text` ("asthma inhaler": a closest
+match and text matches), `find_cohort` (asthma + COPD), `explain_concept` (asthma's related concepts),
+`get_variable` (one variable). Without one, the answer has no graph.
 The stub's docstring has the details.
 
 Each graph keyword's output is `tests/fixtures/kg/<keyword>.json` (the `kg` and Dug `sources` the
