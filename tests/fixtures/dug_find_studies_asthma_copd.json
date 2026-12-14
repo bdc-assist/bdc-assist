@@ -1,0 +1,593 @@
+{
+ "args": {
+  "concepts": [
+   "asthma",
+   "COPD"
+  ],
+  "limit": 5
+ },
+ "result": {
+  "resolved_concepts": [
+   {
+    "id": "MONDO:0004979",
+    "name": "asthma",
+    "category": "biolink:Disease",
+    "n_variables": 1150,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "name"
+    },
+    "term": "asthma"
+   },
+   {
+    "id": "MONDO:0005002",
+    "name": "chronic obstructive pulmonary disease",
+    "category": "biolink:Disease",
+    "n_variables": 449,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "synonym"
+    },
+    "term": "COPD"
+   },
+   {
+    "id": "MONDO:0011751",
+    "name": "COPD, severe early onset",
+    "category": "biolink:Disease",
+    "n_variables": 4,
+    "hub": false,
+    "match": {
+     "method": "local_exact",
+     "field": "synonym"
+    },
+    "term": "COPD"
+   }
+  ],
+  "program": null,
+  "total": 128,
+  "offset": 0,
+  "studies": [
+   {
+    "id": "dbGaP:phs000007.v35.p1",
+    "name": "Framingham Cohort",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000007.v35.p1",
+    "programs": [
+     "Parent"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 155,
+    "n_tier1": 155,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0005002",
+       "name": "chronic obstructive pulmonary disease"
+      },
+      "matched_spans": [
+       "chronic obstructive lung diseases"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "token",
+      "confidence_tier": 2,
+      "score": 0.498
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phv00000484.v1.p1",
+      "name": "MF10",
+      "description": "history of allergy or asthma, exam 1",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00000603.v1.p1",
+      "name": "MF135",
+      "description": "lifetime history of allergies: hives, hay fever, asthma, exam 2",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00000701.v1.p1",
+      "name": "MF246",
+      "description": "interim history of allergies: asthma, exam 4",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004733.v1.p1",
+    "name": "Childhood Asthma Management Program (CAMP-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004733.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 124,
+    "n_tier1": 124,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "Asthma",
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004733_AA129.v1.p1",
+      "name": "29  Child has prescribed asthma med",
+      "description": "( aa1 ) - 29 child has prescribed asthma med",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma",
+         "asthma med"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004733_AA131.v1.p1",
+      "name": "31  Skips asthma medicine sometimes",
+      "description": "( aa1 ) - 31 skips asthma medicine sometimes",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma",
+         "asthma med"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004733_AA141C.v1.p1",
+      "name": "41c Better knowledge of asthma",
+      "description": "( aa1 ) - 41c better knowledge of asthma",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004734.v1.p1",
+    "name": "Childhood Asthma Research and Education Network Trial - Prevention of Early Asthma in Kids (CARE-PEAK-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004734.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 103,
+    "n_tier1": 103,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0004979",
+       "name": "asthma"
+      },
+      "matched_spans": [
+       "asthma"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004734_AEX_1010.v1.p1",
+      "name": "Has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianУЂТ\u0080Т\u0099s office, urgent care, or emergency department?",
+      "description": "( acute_ex ) - has the child required albuterol for more than 24 hours or had an unscheduled visit for acute asthma care in a physicianуђт\u0080т\u0099s office, urgent care, or emergency department?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004734_AFT_1000.v1.p1",
+      "name": "During the past month, has the child had any unscheduled physician office, ER, or urgent care visits for asthma symptoms?",
+      "description": "( aft_eval ) - during the past month, has the child had any unscheduled physician office, er, or urgent care visits for asthma symptoms?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004734_AFT_1010.v1.p1",
+      "name": "During the past month, has the child been hospitalized for asthma?",
+      "description": "( aft_eval ) - during the past month, has the child been hospitalized for asthma?",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs004013.v1.p1",
+    "name": "Lung Health Study (LHS-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004013.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 46,
+    "n_tier1": 46,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0005002",
+       "name": "chronic obstructive pulmonary disease"
+      },
+      "matched_spans": [
+       "chronic obstructive pulmonary disease"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.898
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phs004013_f060bas.v1.p1",
+      "name": "F060 Bed Asthma 12 Mo.",
+      "description": "f060 bed asthma 12 mo.",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004013_f060bast.v1.p1",
+      "name": "F060 Bed Asthma Times 12 Mo.",
+      "description": "f060 bed asthma times 12 mo.",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phs004013_f060das.v1.p1",
+      "name": "F060 Doctor Asthma 12 Mo.",
+      "description": "f060 doctor asthma 12 mo.",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dbGaP:phs000179.v7.p1",
+    "name": "Genetic Epidemiology of COPD (COPDGene) Funded by the National Heart, Lung, and Blood Institute",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000179.v7.p1",
+    "programs": [
+     "Parent"
+    ],
+    "has_description": true,
+    "about_concept": true,
+    "n_variables": 33,
+    "n_tier1": 33,
+    "study_evidence": [
+     {
+      "via": "study_mentions",
+      "concept": {
+       "id": "MONDO:0005002",
+       "name": "chronic obstructive pulmonary disease"
+      },
+      "matched_spans": [
+       "COPD",
+       "Chronic obstructive pulmonary disease"
+      ],
+      "span_fields": [
+       "description"
+      ],
+      "lexical_support": "exact",
+      "confidence_tier": 1,
+      "score": 0.8
+     }
+    ],
+    "top_variables": [
+     {
+      "id": "dbGaP:phv00159701.v1.p1",
+      "name": "Asthma",
+      "description": "asthma: have you ever had asthma",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "Asthma",
+         "asthma"
+        ],
+        "span_fields": [
+         "description",
+         "name"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00159702.v1.p1",
+      "name": "AsthmaAge",
+      "description": "asthma: at about what age did asthma start",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     },
+     {
+      "id": "dbGaP:phv00159703.v1.p1",
+      "name": "AsthmaAgeDK",
+      "description": "asthma as a child; age not known",
+      "relevance_score": 0.899,
+      "evidence_paths": [
+       {
+        "via": "mentions",
+        "concept": {
+         "id": "MONDO:0004979",
+         "name": "asthma"
+        },
+        "matched_spans": [
+         "asthma"
+        ],
+        "span_fields": [
+         "description"
+        ],
+        "lexical_support": "exact",
+        "confidence_tier": 1,
+        "score": 0.899
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "warnings": []
+ }
+}

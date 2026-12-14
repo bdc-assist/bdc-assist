@@ -1,0 +1,26 @@
+{
+ "args": {
+  "query": "asthma COPD",
+  "limit": 5
+ },
+ "result": {
+  "resolved_concepts": [],
+  "program": null,
+  "total": 0,
+  "offset": 0,
+  "studies": [],
+  "title_matches": [
+   {
+    "id": "dbGaP:phs004732.v1.p1",
+    "name": "Trial of Roflumilast in Asthma Management (TRIM-BioLINCC)",
+    "link": "https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004732.v1.p1",
+    "programs": [
+     "BioLINCC"
+    ]
+   }
+  ],
+  "warnings": [
+   "no exact concept with variables for 'asthma COPD'"
+  ]
+ }
+}
