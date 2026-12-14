@@ -302,15 +302,33 @@ their key and deduplicated on link, plus the predefined responses shown (canned 
 under `"predefined"` (`type: "predefined"`, `title` and `link` from predefined_responses.yaml; title
 defaults to the topic, link may be empty; none for blocked replies); `sources_md` is all of them as one
 markdown list, worded by `sources`/`sources_item` in prompts.yaml (`sources_item_no_link` for an empty link). `kg` lists the knowledge graphs attached to the agent's
-tool results, one per tool call: `[{tool, args, label, seeds?, nodes: [{id, name, type, category?, description?, attributes?}],
-edges: [{subject, object, predicate?}]}]` (empty unless a server or interceptor attaches them, and
+tool results, one per tool call: `[{tool, args, label, seeds?, attributes?, nodes: [{id, name, type, category?, description?, attributes?}],
+edges: [{subject, object, predicate?, attributes?}]}]` (empty unless a server or interceptor attaches them, and
 for blocked replies). A tool result carries one as its structured content `"kg"`; the LLM never sees it.
-A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, or `study`; `term`
-is a search word standing in for a concept); `category` is the source's own, verbatim, where it gives one;
-`attributes` holds other fields worth keeping (BDC sends none).
+A node's `type` is its role, set by the interceptor (BDC: `concept`, `variable`, or `study`); `category` is
+the source's own, verbatim, where it gives one. `attributes`, on the graph, a node or an edge, holds other
+fields worth keeping, under the source's own names (BDC: below).
 `label` names the graph in the user's terms ("asthma studies"), for a UI to show instead of a tool name.
 `seeds` (optional) lists the ids of the nodes the call asked about, for a view to centre on (BDC: the concepts
 a search's terms resolved to, the concept of `explain_concept`, the variable of `get_variable`).
+
+BDC's graphs (`dug_kg` in examples/bdc/interceptors.py) keep Dug's fields verbatim, only those a view uses:
+
+- Graph `attributes`: `total` (all the results, of which the graph shows some), `warnings`, `terms`
+  (`[{term, group?, concepts: [{id, name, match: {method, field}, n_variables, hub}]}]`: what each search
+  term resolved to; `group` for `find_cohort`), `partial_studies` (`find_cohort`: `[{id, name, groups_covered}]`),
+  `relationships` (`explain_concept`: `[{predicate, direction, total}]`, the graph showing a few of `total`).
+- Node `attributes`: variable `relevance_score`, `dug_id`; study `link`, `programs`, `n_variables` (on the
+  search's concepts together), `n_tier1`, `about_concept` (`find_studies`), `per_group`
+  (`find_cohort`: `[{group, n_variables, best_tier}]`), `title_match: true` (found by its title only);
+  concept `n_variables`, `hub`; a text match (a variable found by its text only) `text_match: {score, fts_terms}`.
+- Edges: variable → study; variable → concept and study → concept carry `attributes.via`, how Dug matched them:
+  `mentions` (the variable's own text) and `study_mentions` (the study's description), each with
+  `matched_spans`, `span_fields`, `lexical_support`, `confidence_tier`, `score`; `title_match` (a study by its
+  title) and `text_match` (a variable by its text), to the concepts the search's query resolved to, if any (with
+  none, the node stays, unlinked to a concept). concept → concept (`explain_concept`): `predicate`, and
+  `attributes` with Dug's edge fields (`negated`, `primary_knowledge_source`, `knowledge_level`, `agent_type`,
+  `publications`, `n_publications`, …). Negated edges are sent: a view shows them as "not".
 `mcp_errors` lists the MCP servers currently unavailable (re-checked every `MCP_RETRY_SECONDS`), `"name: error"` each (e.g.
 `"dug_mcp: HTTPStatusError: Client error '403 Forbidden' ..."`); the agent answers without their tools.
 
