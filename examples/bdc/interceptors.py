@@ -38,6 +38,9 @@ def _concepts(data: dict) -> list[dict]:
 STUDY_FIELDS = ("link", "programs", "n_variables", "n_tier1", "about_concept")
 VARIABLE_FIELDS = ("relevance_score", "dug_id")
 CONCEPT_FIELDS = ("n_variables", "hub")
+# an evidence path's fields an edge keeps, with its `via` (mentions: the variable's text; study_mentions: the
+# study's description)
+EVIDENCE_FIELDS = ("matched_spans", "span_fields", "lexical_support", "confidence_tier", "score")
 
 
 def _pick(d: dict, keys) -> dict:
@@ -47,12 +50,13 @@ def _pick(d: dict, keys) -> dict:
 
 def to_kg(tool: str, data: dict) -> dict | None:
     """One decoded dug-mcp result -> {"nodes": [{id, name, type, category?, description?, attributes?}],
-    "edges": [{subject, object, predicate?}]}, or None when it holds no edges (concept
+    "edges": [{subject, object, predicate?, attributes?}]}, or None when it holds no edges (concept
     searches, programs, a study on its own, errors). `type` is the node's role: concept,
     variable or study. `category` is Dug's own Biolink type, verbatim; `attributes` are Dug's
     fields a view uses (*_FIELDS, plus a study's per_group and title_match, a text match's
-    text_match). A study is linked only through its variables (the client relies on it), so
-    the concepts a study's own description mentions aren't drawn; nor are edges dug says do NOT hold."""
+    text_match). Edges: variable -> study; variable -> concept (via mentions) and study -> concept
+    (via study_mentions: its own description), with their evidence; concept -> concept
+    (explain_concept), with Dug's edge fields, negated ones included (README: the kg contract)."""
     nodes, edges = {}, {}
     resolved = {c.get("id"): c for c in _concepts(data)}
 
@@ -77,10 +81,19 @@ def to_kg(tool: str, data: dict) -> dict | None:
         return node(_id(s.get("id")), s.get("name"), "study", **_pick(s, STUDY_FIELDS), per_group=per_group or None,
                     **attributes)
 
-    def edge(subject, object, predicate=None):
+    def edge(subject, object, predicate=None, **attributes):
+        """One edge per pair, predicate and negation (a pair can be related both ways, and Dug can say
+        an edge holds and that one doesn't); the first one stays."""
         if subject and object:
             e = {"subject": subject, "object": object, "predicate": _short(predicate)}
-            edges[(subject, object, e["predicate"])] = {k: v for k, v in e.items() if v}
+            e = {k: v for k, v in e.items() if v}
+            if attributes := {k: v for k, v in attributes.items() if v is not None}:
+                e["attributes"] = attributes
+            edges.setdefault((subject, object, e.get("predicate"), bool(attributes.get("negated"))), e)
+
+    def evidence(p):
+        """An evidence path as an edge's attributes: how Dug matched (via) and its evidence."""
+        return {"via": p.get("via"), **_pick(p, EVIDENCE_FIELDS)}
 
     def variable(v, studies=None):
         """A variable, linked to its studies (find_cohort, find_studies: the one it's listed under)
@@ -93,7 +106,7 @@ def to_kg(tool: str, data: dict) -> dict | None:
             edge(var, study(s))
         for p in paths:
             if p.get("via") == "mentions" and p.get("concept"):
-                edge(var, node(p["concept"].get("id"), p["concept"].get("name")))
+                edge(var, node(p["concept"].get("id"), p["concept"].get("name")), **evidence(p))
 
     if tool == "find_variables":
         for v in data.get("variables", []) + data.get("text_matches", []):
@@ -102,6 +115,9 @@ def to_kg(tool: str, data: dict) -> dict | None:
         for s in data.get("studies", []):
             for v in s.get("top_variables", []):
                 variable(v, [s])
+            for p in s.get("study_evidence") or []:  # the concepts the study's own description mentions
+                if p.get("via") == "study_mentions" and p.get("concept"):
+                    edge(study(s), node(p["concept"].get("id"), p["concept"].get("name")), **evidence(p))
         for s in data.get("title_matches", []):  # flags a drawn study found by its title too
             study(s, title_match=True)
     elif tool == "find_cohort":
@@ -115,14 +131,14 @@ def to_kg(tool: str, data: dict) -> dict | None:
         c = data.get("concept") or {}
         node(c.get("id"), c.get("name"), category=c.get("category"), **_pick(c, CONCEPT_FIELDS))
         for r in data.get("relationships", []):
-            for e in r.get("edges", []):
-                if not e.get("negated"):
-                    n = e.get("neighbor") or {}
-                    node(n.get("id"), n.get("name"), category=n.get("category"), **_pick(n, CONCEPT_FIELDS))
-                    edge(e.get("subject"), e.get("object"), r.get("predicate"))
+            for e in r.get("edges", []):  # negated ones too: a view says "not"
+                n = e.get("neighbor") or {}
+                node(n.get("id"), n.get("name"), category=n.get("category"), **_pick(n, CONCEPT_FIELDS))
+                edge(e.get("subject"), e.get("object"), r.get("predicate"),
+                     **{k: v for k, v in e.items() if k not in ("subject", "object", "neighbor")})
 
-    used = {id for s, o, _ in edges for id in (s, o)}
-    nodes = [n for id, n in nodes.items() if id in used]  # e.g. explain_concept's concept when all its edges are negated
+    used = {id for s, o, *_ in edges for id in (s, o)}
+    nodes = [n for id, n in nodes.items() if id in used]  # e.g. explain_concept's concept when it has no edges
     return {"nodes": nodes, "edges": list(edges.values())} if edges else None
 
 

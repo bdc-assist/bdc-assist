@@ -64,15 +64,18 @@ def test_dbgap_ids_lose_their_prefix_and_escapes():
 
 
 def test_real_find_studies():
-    """asthma: each study's top variables, linked to their study and to the concepts they mention.
-    A study is linked only through variables (the client relies on it), so its own description's
-    concepts (study_evidence) aren't drawn, and title_matches, which have no variables, aren't either."""
+    """asthma: each study's top variables, linked to their study and to the concepts they mention; each
+    study linked to the concepts its own description mentions (study_evidence). title_matches, which have
+    no variables, aren't drawn."""
     result, kg, nodes, of, ends = real("dug_find_studies_asthma.json")
     assert of("study") == {plain(s["id"]) for s in result["studies"]}
     assert of("variable") == {plain(v["id"]) for s in result["studies"] for v in s["top_variables"]}
     for v in of("variable"):
         assert ends(v).count("study") == 1 and "concept" in ends(v), v
-    assert not [e for e in kg["edges"] if nodes[e["subject"]]["type"] == "study"]
+    about = [e for e in kg["edges"] if nodes[e["subject"]]["type"] == "study"]
+    assert {(e["subject"], e["object"]) for e in about} == {
+        (plain(s["id"]), p["concept"]["id"]) for s in result["studies"] for p in s["study_evidence"]}
+    assert all(e["attributes"]["via"] == "study_mentions" for e in about)
     assert nodes["MONDO:0004979"] == {"id": "MONDO:0004979", "name": "asthma", "type": "concept",
                                       "category": "biolink:Disease",  # category, counts from resolved_concepts
                                       "attributes": {"n_variables": 1149, "hub": False}}
@@ -153,7 +156,31 @@ def test_only_a_variables_own_mentions_link_it_to_a_concept():
         {"via": "study_mentions", "concept": {"id": "c-study", "name": "from the study's description"}},
         {"via": "text_match", "fts_terms": "asthma"},
         {"via": "mentions", "concept": {"id": "c-own", "name": "in the variable's own text"}}]}]}
-    assert call("find_variables", reply)["edges"] == [{"subject": "v1", "object": "s1"}, {"subject": "v1", "object": "c-own"}]
+    assert call("find_variables", reply)["edges"] == [
+        {"subject": "v1", "object": "s1"}, {"subject": "v1", "object": "c-own", "attributes": {"via": "mentions"}}]
+
+
+def test_a_variable_concept_edge_carries_its_evidence():
+    """MF4: "exam" in its description matches Exam exactly (tier 1) and Examination with no exact wording (tier 2):
+    the evidence is the edge's, not the variable's."""
+    _result, kg, _nodes, _of, _ends = real("dug_get_variable_mf4.json")
+    by_concept = {e["object"]: e["attributes"] for e in kg["edges"] if e["object"].startswith("UMLS:")}
+    assert by_concept == {
+        "UMLS:C4284036": {"via": "mentions", "matched_spans": ["exam"], "span_fields": ["description"],
+                          "lexical_support": "exact", "confidence_tier": 1, "score": 0.899},
+        "UMLS:C4321457": {"via": "mentions", "matched_spans": ["exam"], "span_fields": ["description"],
+                          "lexical_support": "none", "confidence_tier": 2, "score": 0.398}}
+
+
+def test_study_edges_name_the_concept_their_description_mentions():
+    """asthma + COPD: each study's evidence names its concept, so a study is linked to that one only, e.g.
+    Framingham to COPD (tier 2), though its top variables are all on asthma."""
+    _result, kg, nodes, _of, _ends = real("dug_find_studies_asthma_copd.json")
+    about = {(e["subject"], e["object"]): e["attributes"] for e in kg["edges"] if nodes[e["subject"]]["type"] == "study"}
+    assert set(about) == {("phs000007.v35.p1", "MONDO:0005002"), ("phs004733.v1.p1", "MONDO:0004979"),
+                          ("phs004734.v1.p1", "MONDO:0004979"), ("phs004013.v1.p1", "MONDO:0005002"),
+                          ("phs000179.v7.p1", "MONDO:0005002")}
+    assert about[("phs000007.v35.p1", "MONDO:0005002")]["confidence_tier"] == 2
 
 
 def test_a_link_with_a_missing_end_is_skipped():
@@ -163,7 +190,7 @@ def test_a_link_with_a_missing_end_is_skipped():
                                                                         {"via": "mentions", "concept": {"name": "no id"}}]},
         {"name": "no id either", "studies": [{"id": "s2"}], "evidence_paths": [{"via": "mentions", "concept": {"id": "c2"}}]}]}
     kg = call("find_variables", reply)
-    assert kg["edges"] == [{"subject": "v1", "object": "c1"}]
+    assert kg["edges"] == [{"subject": "v1", "object": "c1", "attributes": {"via": "mentions"}}]
     assert [n["id"] for n in kg["nodes"]] == ["v1", "c1"]
 
 
@@ -200,12 +227,26 @@ def test_labels_name_the_concepts_the_agent_passed_by_id():
     assert call("find_cohort", cohort, args={"groups": [["MONDO:0004979"], ["COPD"]]})["label"] == "asthma + COPD cohort"
 
 
-def test_negated_edges_are_not_drawn():
-    """explain_concept lists edges that do NOT hold: drawn, they'd say the opposite."""
+def test_negated_edges_are_sent_as_such():
+    """explain_concept lists edges that do NOT hold: sent with negated (a view says "not"), apart from a
+    positive edge of the same pair and predicate."""
     reply = {"concept": {"id": "c1", "name": "asthma"}, "relationships": [{"predicate": "biolink:treats", "edges": [
         {"subject": "c2", "object": "c1", "neighbor": {"id": "c2", "name": "drug A"}, "negated": True},
+        {"subject": "c2", "object": "c1", "neighbor": {"id": "c2", "name": "drug A"}},
         {"subject": "c3", "object": "c1", "neighbor": {"id": "c3", "name": "drug B"}}]}]}
-    assert call("explain_concept", reply)["edges"] == [{"subject": "c3", "object": "c1", "predicate": "treats"}]
+    assert call("explain_concept", reply)["edges"] == [
+        {"subject": "c2", "object": "c1", "predicate": "treats", "attributes": {"negated": True}},
+        {"subject": "c2", "object": "c1", "predicate": "treats"},
+        {"subject": "c3", "object": "c1", "predicate": "treats"}]
+
+
+def test_explain_edges_carry_dugs_fields():
+    """Albuterol has_adverse_event asthma (FAERS): its sources, level and the rest, as Dug sends them."""
+    _result, kg, _nodes, _of, _ends = real("dug_explain_concept_asthma.json")
+    e = next(e for e in kg["edges"] if e["subject"] == "CHEBI:2549" and e["predicate"] == "has_adverse_event")
+    assert e["attributes"] == {"FAERS_llr": 10950.875, "agent_type": "manual_agent",
+                               "aggregator_knowledge_source": ["infores:drugcentral"],
+                               "knowledge_level": "knowledge_assertion", "primary_knowledge_source": "infores:faers"}
 
 
 def test_real_get_variable():
