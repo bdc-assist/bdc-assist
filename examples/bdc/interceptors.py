@@ -59,6 +59,10 @@ def to_kg(tool: str, data: dict) -> dict | None:
     (explain_concept), with Dug's edge fields, negated ones included (README: the kg contract)."""
     nodes, edges = {}, {}
     resolved = {c.get("id"): c for c in _concepts(data)}
+    # title and text matches come with a call's one free-text query, and Dug doesn't say for which concept: they're
+    # linked to what the query resolved to, when it's one term (else Dug would have to say which)
+    query = data.get("resolved_concepts") or []
+    query = query if len({c.get("term") for c in query}) == 1 else []
 
     def node(id, name=None, type="concept", category=None, description=None, **attributes):
         """Adds a node once (its first name etc. stay); attributes add up over calls, the first value of each staying."""
@@ -82,14 +86,20 @@ def to_kg(tool: str, data: dict) -> dict | None:
                     **attributes)
 
     def edge(subject, object, predicate=None, **attributes):
-        """One edge per pair, predicate and negation (a pair can be related both ways, and Dug can say
-        an edge holds and that one doesn't); the first one stays."""
+        """One edge per pair, predicate, negation and via (a pair can be related both ways, Dug can say an
+        edge holds and that one doesn't, a study can be found by its description and its title); the first stays."""
         if subject and object:
             e = {"subject": subject, "object": object, "predicate": _short(predicate)}
             e = {k: v for k, v in e.items() if v}
             if attributes := {k: v for k, v in attributes.items() if v is not None}:
                 e["attributes"] = attributes
-            edges.setdefault((subject, object, e.get("predicate"), bool(attributes.get("negated"))), e)
+            key = (subject, object, e.get("predicate"), bool(attributes.get("negated")), attributes.get("via"))
+            edges.setdefault(key, e)
+
+    def to_query(subject, via, **attributes):
+        """A title or text match's links to the concepts its query resolved to (none: it stays unlinked)."""
+        for c in query:
+            edge(subject, node(c.get("id"), c.get("name")), via=via, **attributes)
 
     def evidence(p):
         """An evidence path as an edge's attributes: how Dug matched (via) and its evidence."""
@@ -97,7 +107,8 @@ def to_kg(tool: str, data: dict) -> dict | None:
 
     def variable(v, studies=None):
         """A variable, linked to its studies (find_cohort, find_studies: the one it's listed under)
-        and to the concepts it mentions; study_mentions / text_match evidence isn't about the variable."""
+        and to the concepts it mentions; a text match (found by its words, no concept) to its query's concepts.
+        study_mentions evidence is about its study, not the variable."""
         paths = v.get("evidence_paths", [])
         text = next((_pick(p, ("score", "fts_terms")) for p in paths if p.get("via") == "text_match"), None)
         var = node(_id(v.get("id")), v.get("name"), "variable", description=v.get("description"),
@@ -107,6 +118,8 @@ def to_kg(tool: str, data: dict) -> dict | None:
         for p in paths:
             if p.get("via") == "mentions" and p.get("concept"):
                 edge(var, node(p["concept"].get("id"), p["concept"].get("name")), **evidence(p))
+        if text:
+            to_query(var, "text_match", **text)
 
     if tool == "find_variables":
         for v in data.get("variables", []) + data.get("text_matches", []):
@@ -118,8 +131,8 @@ def to_kg(tool: str, data: dict) -> dict | None:
             for p in s.get("study_evidence") or []:  # the concepts the study's own description mentions
                 if p.get("via") == "study_mentions" and p.get("concept"):
                     edge(study(s), node(p["concept"].get("id"), p["concept"].get("name")), **evidence(p))
-        for s in data.get("title_matches", []):  # flags a drawn study found by its title too
-            study(s, title_match=True)
+        for s in data.get("title_matches", []):  # drawn too or not, found by its title
+            to_query(study(s, title_match=True), "title_match")
     elif tool == "find_cohort":
         for s in data.get("studies", []):
             for g in s.get("per_group", []):
@@ -138,8 +151,30 @@ def to_kg(tool: str, data: dict) -> dict | None:
                      **{k: v for k, v in e.items() if k not in ("subject", "object", "neighbor")})
 
     used = {id for s, o, *_ in edges for id in (s, o)}
-    nodes = [n for id, n in nodes.items() if id in used]  # e.g. explain_concept's concept when it has no edges
-    return {"nodes": nodes, "edges": list(edges.values())} if edges else None
+    # unlinked: e.g. explain_concept's concept with no edges (dropped); a title match whose query resolved to no
+    # concept (kept: Dug found it)
+    nodes = [n for id, n in nodes.items() if id in used or n.get("attributes", {}).get("title_match")]
+    return {"nodes": nodes, "edges": list(edges.values())} if nodes else None
+
+
+def graph_attributes(tool: str, data: dict) -> dict:
+    """A graph's own attributes (README: the kg contract): Dug's total and warnings; what each search term
+    resolved to (find_cohort: per group); find_cohort's partial studies; explain_concept's totals per predicate."""
+    def concepts(cs):
+        return [_pick(c, ("id", "name", "match", "n_variables", "hub")) for c in cs]
+
+    def by_term(cs, **group):
+        terms = dict.fromkeys(c.get("term") for c in cs)
+        return [{"term": t, **group, "concepts": concepts([c for c in cs if c.get("term") == t])} for t in terms]
+
+    terms = by_term(data.get("resolved_concepts") or []) + [
+        t for g in data.get("groups") or [] for t in by_term(g.get("concepts") or [], group=g.get("group"))]
+    partial = [{"id": _id(s.get("id")), **_pick(s, ("name", "groups_covered"))} for s in data.get("partial_studies") or []]
+    relationships = [{"predicate": _short(r.get("predicate")), **_pick(r, ("direction", "total"))}
+                     for r in data.get("relationships") or []] if tool == "explain_concept" else []
+    a = {"total": data.get("total"), "warnings": data.get("warnings"), "terms": terms,
+         "partial_studies": partial, "relationships": relationships}
+    return {k: v for k, v in a.items() if v not in (None, [])}
 
 
 def seeds(tool: str, data: dict, kg: dict) -> list[str]:
@@ -193,9 +228,11 @@ def cited(tool: str, data: dict) -> list[dict]:
 
 
 def entry(tool: str, args: dict, data: dict, kg: dict) -> dict:
-    """The kg as attached: which call made it, its label, its seeds (when it has any), its graph."""
+    """The kg as attached: which call made it, its label, its seeds and attributes (when it has any), its graph."""
     asked = seeds(tool, data, kg)
-    return {"tool": tool, "args": args, "label": label(tool, args or {}, kg, asked, data), **({"seeds": asked} if asked else {}), **kg}
+    attributes = graph_attributes(tool, data)
+    return {"tool": tool, "args": args, "label": label(tool, args or {}, kg, asked, data), **({"seeds": asked} if asked else {}),
+            **({"attributes": attributes} if attributes else {}), **kg}
 
 
 async def dug_kg(request, handler):
