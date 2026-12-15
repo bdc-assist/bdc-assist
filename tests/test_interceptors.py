@@ -189,6 +189,24 @@ def test_a_title_match_with_no_concept_stays():
     assert kg["attributes"] == {"total": 0, "warnings": ["no exact concept with variables for 'asthma COPD'"]}
 
 
+def test_a_text_match_with_no_concept_or_study_stays():
+    """A query that resolved to no concept, one text match listed under no study: the variable is the graph, unlinked."""
+    reply = {"resolved_concepts": [], "variables": [], "text_matches": [
+        {"id": "v1", "name": "INHALER", "studies": [], "evidence_paths": [{"via": "text_match", "score": 0.5}]}]}
+    kg = call("find_variables", reply)
+    assert kg["nodes"] == [{"id": "v1", "name": "INHALER", "type": "variable", "attributes": {"text_match": {"score": 0.5}}}]
+    assert kg["edges"] == []
+
+
+def test_text_matches_link_only_to_what_the_query_resolved_to():
+    """concepts=["asthma"], query="inhaler" (live Dug): only asthma resolves, the text matches are inhaler's words,
+    so they aren't linked to asthma."""
+    reply = {"resolved_concepts": [{"id": "c1", "name": "asthma", "term": "asthma"}], "variables": [], "text_matches": [
+        {"id": "v1", "studies": [{"id": "s1"}], "evidence_paths": [{"via": "text_match", "fts_terms": "inhaler"}]}]}
+    kg = call("find_variables", reply, args={"concepts": ["asthma"], "query": "inhaler"})
+    assert kg["edges"] == [{"subject": "v1", "object": "s1"}]
+
+
 def test_title_matches_link_only_to_a_single_terms_concepts():
     """Two terms: Dug doesn't say which a title match is for, so it's not linked to either."""
     reply = {"resolved_concepts": [{"id": "c1", "term": "asthma"}, {"id": "c2", "term": "COPD"}],
@@ -289,6 +307,16 @@ def test_negated_edges_are_sent_as_such():
         {"subject": "c2", "object": "c1", "predicate": "treats", "attributes": {"negated": True}},
         {"subject": "c2", "object": "c1", "predicate": "treats"},
         {"subject": "c3", "object": "c1", "predicate": "treats"}]
+
+
+def test_explain_edge_fields_named_predicate_or_via_dont_replace_the_edges_own():
+    """An edge field Dug may add under the name of the edge's own predicate or via: the relationship's predicate
+    stays, and the edge has no via (concept-concept edges aren't a match), rather than the call losing its graph."""
+    reply = {"concept": {"id": "c1", "name": "asthma"}, "relationships": [{"predicate": "biolink:treats", "edges": [
+        {"subject": "c2", "object": "c1", "neighbor": {"id": "c2"}, "predicate": "biolink:other", "via": "x",
+         "knowledge_level": "knowledge_assertion"}]}]}
+    assert call("explain_concept", reply)["edges"] == [
+        {"subject": "c2", "object": "c1", "predicate": "treats", "attributes": {"knowledge_level": "knowledge_assertion"}}]
 
 
 def test_explain_edges_carry_dugs_fields():

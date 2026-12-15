@@ -320,14 +320,14 @@ BDC's graphs (`dug_kg` in examples/bdc/interceptors.py) keep Dug's fields verbat
   `relationships` (`explain_concept`: `[{predicate, direction, total}]`, the graph showing a few of `total`).
 - Node `attributes`: variable `relevance_score`, `dug_id`; study `link`, `programs`, `n_variables` (on the
   search's concepts together), `n_tier1`, `about_concept` (`find_studies`), `per_group`
-  (`find_cohort`: `[{group, n_variables, best_tier}]`), `title_match: true` (found by its title only);
-  concept `n_variables`, `hub`; a text match (a variable found by its text only) `text_match: {score, fts_terms}`.
+  (`find_cohort`: `[{group, n_variables, best_tier}]`), `title_match: true` (found by its title, whether or
+  not its variables or description matched too); concept `n_variables`, `hub`; a text match (a variable found by its text only) `text_match: {score, fts_terms}`.
 - Edges: variable → study; variable → concept and study → concept carry `attributes.via`, how Dug matched them:
   `mentions` (the variable's own text) and `study_mentions` (the study's description), each with
   `matched_spans`, `span_fields`, `lexical_support`, `confidence_tier`, `score`; `title_match` (a study by its
-  title) and `text_match` (a variable by its text, with `score`, `fts_terms`), to the concepts the search's query
-  resolved to when it's one term (Dug doesn't say which term a match is for); with none, the node stays,
-  unlinked to a concept. concept → concept (`explain_concept`): `predicate`, and
+  title) and `text_match` (a variable by its text, with `score`, `fts_terms`), to the concepts the search's `query`
+  itself resolved to (not those of its `concepts`: the matches are the query's words); with none, the node
+  stays, unlinked to a concept. concept → concept (`explain_concept`): `predicate`, and
   `attributes` with Dug's edge fields (`negated`, `primary_knowledge_source`, `knowledge_level`, `agent_type`,
   `publications`, `n_publications`, …). Negated edges are sent: a view shows them as "not".
 `mcp_errors` lists the MCP servers currently unavailable (re-checked every `MCP_RETRY_SECONDS`), `"name: error"` each (e.g.

@@ -48,10 +48,11 @@ def _pick(d: dict, keys) -> dict:
     return {k: d[k] for k in keys if d.get(k) is not None}
 
 
-def to_kg(tool: str, data: dict) -> dict | None:
-    """One decoded dug-mcp result -> {"nodes": [{id, name, type, category?, description?, attributes?}],
-    "edges": [{subject, object, predicate?, attributes?}]}, or None when it holds no edges (concept
-    searches, programs, a study on its own, errors). `type` is the node's role: concept,
+def to_kg(tool: str, data: dict, args: dict) -> dict | None:
+    """One decoded dug-mcp result (of a call with `args`) -> {"nodes": [{id, name, type, category?, description?, attributes?}],
+    "edges": [{subject, object, predicate?, attributes?}]}, or None when it has no nodes to draw (concept
+    searches, programs, a study on its own, errors); a title or text match whose query resolved to no concept
+    is drawn unlinked to one. `type` is the node's role: concept,
     variable or study. `category` is Dug's own Biolink type, verbatim; `attributes` are Dug's
     fields a view uses (*_FIELDS, plus a study's per_group and title_match, a text match's
     text_match). Edges: variable -> study; variable -> concept (via mentions) and study -> concept
@@ -59,10 +60,10 @@ def to_kg(tool: str, data: dict) -> dict | None:
     (explain_concept), with Dug's edge fields, negated ones included (README: the kg contract)."""
     nodes, edges = {}, {}
     resolved = {c.get("id"): c for c in _concepts(data)}
-    # title and text matches come with a call's one free-text query, and Dug doesn't say for which concept: they're
-    # linked to what the query resolved to, when it's one term (else Dug would have to say which)
-    query = data.get("resolved_concepts") or []
-    query = query if len({c.get("term") for c in query}) == 1 else []
+    # title and text matches are the words of the call's free-text query: linked to the concepts the query itself
+    # resolved to (with concepts= too, Dug resolves only those: the matches aren't theirs)
+    words = lambda t: " ".join(str(t).casefold().split())  # noqa: E731
+    query = [c for c in data.get("resolved_concepts") or [] if args.get("query") and words(c.get("term")) == words(args["query"])]
 
     def node(id, name=None, type="concept", category=None, description=None, **attributes):
         """Adds a node once (its first name etc. stay); attributes add up over calls, the first value of each staying."""
@@ -148,12 +149,13 @@ def to_kg(tool: str, data: dict) -> dict | None:
                 n = e.get("neighbor") or {}
                 node(n.get("id"), n.get("name"), category=n.get("category"), **_pick(n, CONCEPT_FIELDS))
                 edge(e.get("subject"), e.get("object"), r.get("predicate"),
-                     **{k: v for k, v in e.items() if k not in ("subject", "object", "neighbor")})
+                     **{k: v for k, v in e.items() if k not in ("subject", "object", "neighbor", "predicate", "via")})
 
     used = {id for s, o, *_ in edges for id in (s, o)}
-    # unlinked: e.g. explain_concept's concept with no edges (dropped); a title match whose query resolved to no
-    # concept (kept: Dug found it)
-    nodes = [n for id, n in nodes.items() if id in used or n.get("attributes", {}).get("title_match")]
+    # unlinked: e.g. explain_concept's concept with no edges (dropped); a title or text match whose query resolved
+    # to no concept (kept: Dug found it)
+    found = lambda a: a.get("title_match") or "text_match" in a  # noqa: E731
+    nodes = [n for id, n in nodes.items() if id in used or found(n.get("attributes", {}))]
     return {"nodes": nodes, "edges": list(edges.values())} if nodes else None
 
 
@@ -246,7 +248,7 @@ async def dug_kg(request, handler):
     if not isinstance(data, dict):
         return result
     try:
-        kg = to_kg(request.name, data)
+        kg = to_kg(request.name, data, request.args or {})
         kg = kg and entry(request.name, request.args, data, kg)
         studies = cited(request.name, data)
     except Exception as e:  # noqa: BLE001 - e.g. a null list: raising would retry dug, drop its answer and call it down

@@ -43,7 +43,7 @@ def _calls(name: str) -> list[dict]:
 
 def _attached(tool: str, args: dict, result: dict) -> dict:
     """The structured content dug_kg attaches to one call: its kg, and the studies it names."""
-    attached = {"kg": _interceptors.entry(tool, args, result, _interceptors.to_kg(tool, result))}
+    attached = {"kg": _interceptors.entry(tool, args, result, _interceptors.to_kg(tool, result, args))}
     if studies := _interceptors.cited(tool, result):
         attached["sources"] = {"dug": studies}
     return attached
