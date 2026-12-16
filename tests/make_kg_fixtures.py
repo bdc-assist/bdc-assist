@@ -26,7 +26,12 @@ _spec.loader.exec_module(_interceptors)
 # keyword (the Dug tool) -> (tool, Dug fixture). Fixtures hold {args, result} or a list of them.
 KEYWORDS = {
     "find_studies": ("find_studies", "dug_find_studies_asthma.json"),
+    "find_studies_multi": ("find_studies", "dug_find_studies_asthma_copd.json"),
+    "find_studies_title": ("find_studies", "dug_find_studies_query_asthma_copd.json"),
     "find_variables": ("find_variables", "dug_find_variables_bmi.json"),
+    "find_variables_text": ("find_variables", "dug_find_variables_text_asthma_inhaler.json"),
+    # made up from find_variables_text (not a capture): a concept and a query that resolves to none
+    "find_variables_words": ("find_variables", "dug_find_variables_words_epinephrine_inhaler.json"),
     "find_cohort": ("find_cohort", "dug_find_cohort_asthma_copd.json"),
     "explain_concept": ("explain_concept", "dug_explain_concept_asthma.json"),
     "get_variable": ("get_variable", "dug_get_variable_mf4.json"),
@@ -40,7 +45,7 @@ def _calls(name: str) -> list[dict]:
 
 def _attached(tool: str, args: dict, result: dict) -> dict:
     """The structured content dug_kg attaches to one call: its kg, and the studies it names."""
-    attached = {"kg": _interceptors.entry(tool, args, result, _interceptors.to_kg(tool, result))}
+    attached = {"kg": _interceptors.entry(tool, args, result, _interceptors.to_kg(tool, result, args))}
     if studies := _interceptors.cited(tool, result):
         attached["sources"] = {"dug": studies}
     return attached
