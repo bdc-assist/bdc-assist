@@ -8,3 +8,9 @@ CLAUDE.md
 !/.env.example
 !/.env.server.example
 !/.gitattributes
+!/.dockerignore
+!/.github
+
+# helm dependency build
+chart/charts/
+chart/Chart.lock
