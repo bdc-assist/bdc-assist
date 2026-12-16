@@ -30,6 +30,8 @@ KEYWORDS = {
     "find_studies_title": ("find_studies", "dug_find_studies_query_asthma_copd.json"),
     "find_variables": ("find_variables", "dug_find_variables_bmi.json"),
     "find_variables_text": ("find_variables", "dug_find_variables_text_asthma_inhaler.json"),
+    # made up from find_variables_text (not a capture): a concept and a query that resolves to none
+    "find_variables_words": ("find_variables", "dug_find_variables_words_epinephrine_inhaler.json"),
     "find_cohort": ("find_cohort", "dug_find_cohort_asthma_copd.json"),
     "explain_concept": ("explain_concept", "dug_explain_concept_asthma.json"),
     "get_variable": ("get_variable", "dug_get_variable_mf4.json"),

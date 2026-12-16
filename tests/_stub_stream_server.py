@@ -30,6 +30,10 @@ asthma's related concepts.
                    studies and concepts (3 concepts for the one term)
   find_variables_text  find_variables, query "asthma inhaler" (dug_find_variables_text_asthma_inhaler.json):
                    no exact concept, its closest match (Epinephrine, a warning), 3 text matches
+  find_variables_words  find_variables, concepts ["epinephrine"] + query "inhaler"
+                   (dug_find_variables_words_epinephrine_inhaler.json, made up from find_variables_text):
+                   Epinephrine's 3 variables, and 3 text matches by "inhaler", which resolved to no concept
+                   (no text_match edge, only the variable's text_match attribute)
   find_cohort      find_cohort, asthma + COPD (dug_find_cohort_asthma_copd.json): 3 studies, their
                    sample variables, the groups' concepts as seeds
   explain_concept  explain_concept, asthma (dug_explain_concept_asthma.json): concept–concept edges
